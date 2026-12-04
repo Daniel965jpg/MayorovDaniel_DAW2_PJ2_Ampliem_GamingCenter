@@ -3,7 +3,7 @@
 // La incluyen con require_once las vistas y los procesos que usan la BD.
 
 $servidor = 'localhost';
-$nombre_bd = 'db_pj5_gamingcenter';
+$nombre_bd = 'db_pj2_ampliem_gamingcenter';
 $usuario_bd = 'root';
 $contrasena_bd = '';
 
