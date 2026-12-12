@@ -4,10 +4,9 @@
 
 session_start();
 
-if (!isset($_SESSION['usuario'])) {
-    header('Location: login.php');
-    exit();
-}
+// El histórico es del gerent (su función propia) y del admin
+$roles_permitidos = ['admin', 'gerent'];
+require_once '../includes/control_rol.php';
 
 require_once '../bd/conexion.php';
 require_once '../includes/funciones.php';
@@ -122,16 +121,12 @@ try {
     <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body class="pagina-historico">
-    <!-- Cabecera: volver al panel, título y enlace a ocupados -->
+    <?php include '../includes/menu.php'; ?>
+
+    <!-- Cabecera: volver al panel y título -->
     <header class="cabecera">
         <a href="dashboard.php" class="boton-volver">&lt; Volver al panel</a>
         <h1 class="cabecera-titulo">Historial de ocupaciones</h1>
-        <div class="cabecera-acciones">
-            <?php if (isset($_SESSION['nom_real'])) { ?>
-                <div class="usuario-activo"><i class="fa-solid fa-user"></i> <?php echo htmlspecialchars($_SESSION['nom_real']); ?> (<?php echo htmlspecialchars($_SESSION['rol']); ?>)</div>
-            <?php } ?>
-            <a href="ocupados.php" class="boton-cabecera">Ver Ocupados</a>
-        </div>
     </header>
 
     <main class="contenido-historico">

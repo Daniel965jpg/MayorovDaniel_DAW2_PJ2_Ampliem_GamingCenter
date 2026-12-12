@@ -54,7 +54,13 @@ if ($stmt->rowCount() === 1) {
         $_SESSION['usuario'] = $usuario['id_usuario'];
         $_SESSION['nom_real'] = $usuario['nom_real'];
         $_SESSION['rol'] = $usuario['rol'];
-        header('Location: ../vistas/dashboard.php');
+
+        // Mantenimiento entra directo a su pantalla; el resto, al panel
+        if ($usuario['rol'] == 'manteniment') {
+            header('Location: ../vistas/mantenimiento.php');
+        } else {
+            header('Location: ../vistas/dashboard.php');
+        }
         exit();
     }
 }

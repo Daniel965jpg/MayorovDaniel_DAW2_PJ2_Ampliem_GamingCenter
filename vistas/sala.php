@@ -1,13 +1,12 @@
 <?php
 // VISTA: SALA
-// Puestos de una sala por GET (sala.php?tipo=pc&id_sala=3), agrupados en Squad, Party, Dúo y Solo.
+// Módulos de una sala por GET (sala.php?tipo=pc&id_sala=3) con su estado en tiempo real.
 
 session_start();
 
-if (!isset($_SESSION['usuario'])) {
-    header('Location: login.php');
-    exit();
-}
+// En las salas se ocupa y se libera: gamemaster, y el admin para consultarlas
+$roles_permitidos = ['admin', 'gamemaster'];
+require_once '../includes/control_rol.php';
 
 // Sin zona en la URL no sabemos qué sala enseñar, así que volvemos al panel
 if (!isset($_GET['tipo'])) {
@@ -17,132 +16,66 @@ if (!isset($_GET['tipo'])) {
 
 require_once '../bd/conexion.php';
 require_once '../includes/funciones.php';
+require_once '../includes/estado_modulos.php';
 
+$mi_id = $_SESSION['usuario'];
 $tipo = limpiarDato($_GET['tipo']);
 
 try {
-    // 1. Salas de esta zona para el desplegable
-    $sql = "SELECT id_sala, nombre, tipo FROM salas WHERE tipo = ? ORDER BY id_sala";
+    // Salas de esta zona para el desplegable
+    $sql = "SELECT id_sala, nombre, tipo, imagen FROM salas WHERE tipo = ? ORDER BY id_sala";
     $stmt = $conexion->prepare($sql);
     $stmt->execute([$tipo]);
     $salas = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    // Si la zona no tiene salas (o el tipo es inventado), volvemos al panel con un aviso
-    if (empty($salas)) {
-        $_SESSION['error'] = 'Esta zona todavía no tiene salas.';
-        header('Location: dashboard.php');
-        exit();
-    }
-
-    // Por defecto enseñamos la primera sala; si llega otra, la buscamos entre las de esta zona
-    $sala_activa = $salas[0];
-    if (isset($_GET['id_sala'])) {
-        $id_elegido = limpiarDato($_GET['id_sala']);
-        foreach ($salas as $sala) {
-            if ($sala['id_sala'] == $id_elegido) {
-                $sala_activa = $sala;
-            }
-        }
-    }
-
-    // 2. Puestos de la sala elegida y quién los tiene ocupados (la ocupación con fecha_fin IS NULL).
-    // Usamos LEFT JOIN para que salgan también los puestos libres, que no tienen ocupación
-    // abierta: en ellos ocupado_por llega vacío
-    $sql = "SELECT modulos.id_modulo, modulos.nombre, modulos.tipo, modulos.estado,
-                   usuarios.nom_real AS ocupado_por
-            FROM modulos
-            LEFT JOIN ocupaciones ON ocupaciones.id_modulo = modulos.id_modulo AND ocupaciones.fecha_fin IS NULL
-            LEFT JOIN usuarios ON ocupaciones.id_usuario = usuarios.id_usuario
-            WHERE modulos.id_sala = ?
-            ORDER BY modulos.nombre";
-    $stmt = $conexion->prepare($sql);
-    $stmt->execute([$sala_activa['id_sala']]);
-    $modulos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
     echo "Error al cargar la sala: " . $e->getMessage();
     die();
 }
 
-// Preparamos los datos de cada tarjeta y separamos los puestos por tipo de módulo
-$puestos_squad = [];
-$puestos_party = [];
-$puestos_duo = [];
-$puestos_solo = [];
+// Si la zona no tiene salas (o el tipo es inventado), volvemos al panel con un aviso
+if (empty($salas)) {
+    $_SESSION['error'] = 'Esta zona todavía no tiene salas.';
+    header('Location: dashboard.php');
+    exit();
+}
 
-foreach ($modulos as $modulo) {
-    if ($modulo['estado'] == 'lliure') {
-        $modulo['clase_estado'] = 'estado-libre';
-        $modulo['texto_estado'] = 'LIBRE';
-        $modulo['accion'] = 'Ocupar';
-    } else {
-        $modulo['clase_estado'] = 'estado-ocupado';
-        $modulo['texto_estado'] = 'OCUPADO';
-        $modulo['accion'] = 'Liberar';
-    }
-
-    $modulo['enlace'] = '../procs/cambiar_estado_proc.php?id_modulo=' . $modulo['id_modulo'];
-    $modulo['tipo_sala'] = $sala_activa['tipo'];
-    $modulo['imagen'] = imagenPuesto($modulo['nombre'], $sala_activa['tipo']);
-
-    if ($modulo['tipo'] == 'squad') {
-        $puestos_squad[] = $modulo;
-    } elseif ($modulo['tipo'] == 'party') {
-        $puestos_party[] = $modulo;
-    } elseif ($modulo['tipo'] == 'duo') {
-        $puestos_duo[] = $modulo;
-    } elseif ($modulo['tipo'] == 'solo') {
-        $puestos_solo[] = $modulo;
+// Por defecto enseñamos la primera sala; si llega otra, la buscamos entre las de esta zona
+$sala_activa = $salas[0];
+if (isset($_GET['id_sala'])) {
+    $id_elegido = limpiarDato($_GET['id_sala']);
+    foreach ($salas as $sala) {
+        if ($sala['id_sala'] == $id_elegido) {
+            $sala_activa = $sala;
+        }
     }
 }
 
-// Agrupamos los dúos de dos en dos: llenamos $pareja y, cuando tiene 2, la guardamos
-$parejas = [];
-$pareja = [];
-foreach ($puestos_duo as $puesto) {
-    $pareja[] = $puesto;
-    if (count($pareja) == 2) {
-        $parejas[] = $pareja;
-        $pareja = [];
+// Nos quedamos con los módulos de la sala elegida
+$modulos_de_sala = [];
+foreach ($modulos_estado as $modulo) {
+    if ($modulo['id_sala'] == $sala_activa['id_sala']) {
+        $modulos_de_sala[] = $modulo;
     }
 }
-// Si sobra uno (número impar), también lo guardamos
-if (!empty($pareja)) {
-    $parejas[] = $pareja;
+
+$conteo = contarEstados($modulos_de_sala);
+$ruta_imagen = imagenSala($sala_activa['imagen']);
+
+// Texto e icono de la zona para el banner, y banner compacto si la sala no tiene imagen
+$zonas_sala = [
+    'pc' => ['texto' => 'PC STANDARD', 'icono' => 'fa-computer'],
+    'consola' => ['texto' => 'CONSOLA', 'icono' => 'fa-gamepad'],
+    'vip' => ['texto' => 'VIP', 'icono' => 'fa-crown']
+];
+$zona_sala = $zonas_sala[$sala_activa['tipo']];
+if ($ruta_imagen == '') {
+    $clase_banner = 'banner-sin-imagen';
+} else {
+    $clase_banner = '';
 }
 
-// A cada pareja le ponemos su número (Módulo Dúo 1, 2...) y contamos sus libres
-$modulos_duo = [];
-$numero_modulo = 1;
-foreach ($parejas as $pareja) {
-    $modulos_duo[] = [
-        'numero' => $numero_modulo,
-        'puestos' => $pareja,
-        'resumen' => resumenPuestos($pareja)
-    ];
-    $numero_modulo++;
-}
-
-// Puestos y libres de la sala entera y de cada bloque
-$total_sala = resumenPuestos($modulos);
-$total_squad = resumenPuestos($puestos_squad);
-$total_party = resumenPuestos($puestos_party);
-$total_duo = resumenPuestos($puestos_duo);
-$total_solo = resumenPuestos($puestos_solo);
-
-// Contamos las filas de zonas (Squad/Party, Dúo y Solo) para que el CSS reparta el alto
-$filas = 0;
-if (!empty($puestos_squad) || !empty($puestos_party)) {
-    $filas++;
-}
-if (!empty($parejas)) {
-    $filas++;
-}
-if (!empty($puestos_solo)) {
-    $filas++;
-}
-
-// Y las tarjetas de la fila más larga (5 con Squad, 4 en consolas) para que reparta el ancho
-$columnas = max(count($puestos_squad), count($puestos_party), count($puestos_duo), count($puestos_solo));
+// Esta vista no es la de ocupados (lo mira tarjeta_modulo.php)
+$desde_ocupados = false;
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -155,28 +88,31 @@ $columnas = max(count($puestos_squad), count($puestos_party), count($puestos_duo
     <link rel="stylesheet" href="../css/styles.css">
     <link rel="stylesheet" href="../css/responsive.css">
 </head>
-<body class="pagina-sala">
-    <!-- Cabecera: volver, nombre de la sala, capacidad y selector -->
-    <header class="cabecera cabecera-<?php echo $sala_activa['tipo']; ?>">
-        <a href="dashboard.php" class="boton-volver">&lt; Volver</a>
+<body class="pagina-panel pagina-sala">
+    <!-- Vídeo de fondo -->
+    <video id="bg-video" class="video-fondo" autoplay loop muted playsinline>
+        <source src="../img/video-fondo-gamingcenter.mp4" type="video/mp4">
+    </video>
 
-        <div class="titulo-sala">
-            <h1 class="cabecera-titulo"><?php echo htmlspecialchars($sala_activa['nombre']); ?></h1>
-            <!-- Capacidad total y puestos libres y ocupados ahora -->
-            <span class="badge-capacidad">
-                Capacidad total: <?php echo $total_sala['puestos']; ?> puestos
-                | <span class="estado-libre"><?php echo textoCantidad($total_sala['libres'], 'libre', 'libres'); ?></span>
-                · <span class="estado-ocupado"><?php echo textoCantidad($total_sala['puestos'] - $total_sala['libres'], 'ocupado', 'ocupados'); ?></span>
-            </span>
-        </div>
+    <?php include '../includes/menu.php'; ?>
 
-        <div class="cabecera-acciones">
-            <!-- Quién está conectado -->
-            <?php if (isset($_SESSION['nom_real'])) { ?>
-                <div class="usuario-activo"><i class="fa-solid fa-user"></i> <?php echo htmlspecialchars($_SESSION['nom_real']); ?> (<?php echo htmlspecialchars($_SESSION['rol']); ?>)</div>
-            <?php } ?>
 
-            <a href="historico.php?id_sala=<?php echo $sala_activa['id_sala']; ?>" class="boton-cabecera">Historial de Sala</a>
+    <?php
+    // Dejamos los mensajes en divs ocultos y script.js los enseña en un SweetAlert
+    if (isset($_SESSION['error'])) {
+        echo "<div id='aviso-error' class='oculto'>" . $_SESSION['error'] . "</div>";
+        unset($_SESSION['error']);
+    }
+    if (isset($_SESSION['exito'])) {
+        echo "<div id='aviso-exito' class='oculto'>" . $_SESSION['exito'] . "</div>";
+        unset($_SESSION['exito']);
+    }
+    ?>
+
+    <main class="contenido-sala">
+        <!-- Barra de la sala: volver, selector de sala y botón de histórico (solo admin) -->
+        <div class="barra-sala barra-<?php echo $sala_activa['tipo']; ?>">
+            <a href="dashboard.php" class="boton-volver"><i class="fa-solid fa-chevron-left"></i> Volver</a>
 
             <!-- Selector de sala: script.js envía el formulario al cambiarlo -->
             <form method="GET" action="sala.php" id="formulario-sala" class="selector-sala">
@@ -193,76 +129,44 @@ $columnas = max(count($puestos_squad), count($puestos_party), count($puestos_duo
                     <?php } ?>
                 </select>
             </form>
+
+            <!-- El histórico solo lo ven admin y gerent, así que el gamemaster no tiene este botón -->
+            <?php if ($rol_actual == 'admin') { ?>
+                <a href="historico.php?id_sala=<?php echo $sala_activa['id_sala']; ?>" class="boton-cabecera">Historial de Sala</a>
+            <?php } ?>
         </div>
-    </header>
+        <!-- Banner con la imagen de la sala (si no hay imagen se queda el fondo oscuro) -->
+        <section class="banner-sala banner-<?php echo $sala_activa['tipo']; ?> <?php echo $clase_banner; ?>">
+            <?php if ($ruta_imagen != '') { ?>
+                <img src="<?php echo htmlspecialchars($ruta_imagen); ?>" alt="<?php echo htmlspecialchars($sala_activa['nombre']); ?>" class="banner-imagen">
+            <?php } ?>
+            <div class="banner-texto">
+                <span class="badge-zona"><i class="fa-solid <?php echo $zona_sala['icono']; ?>"></i> <?php echo $zona_sala['texto']; ?></span>
+                <h1><?php echo htmlspecialchars($sala_activa['nombre']); ?></h1>
+                <p><?php echo $conteo['total']; ?> módulos ·
+                    <span class="etiqueta-estado etiqueta-lliure"><?php echo $conteo['lliure']; ?> Lliure</span>
+                    <span class="etiqueta-estado etiqueta-ocupat"><?php echo $conteo['ocupat']; ?> Ocupat</span>
+                    <span class="etiqueta-estado etiqueta-reservat"><?php echo $conteo['reservat']; ?> Reservat</span>
+                </p>
+            </div>
+        </section>
 
-    <?php
-    // Dejamos el error en un div oculto y script.js lo enseña en un SweetAlert
-    if (isset($_SESSION['error'])) {
-        echo "<div id='aviso-error' class='oculto'>" . $_SESSION['error'] . "</div>";
-        unset($_SESSION['error']);
-    }
-    ?>
+        <!-- Leyenda de los 3 estados -->
+        <div class="leyenda-estados">
+            <span><span class="etiqueta-estado etiqueta-lliure">Lliure</span> sin ocupación ni reservas ahora</span>
+            <span><span class="etiqueta-estado etiqueta-ocupat">Ocupat</span> ocupación directa o reserva en curso</span>
+            <span><span class="etiqueta-estado etiqueta-reservat">Reservat</span> reserva más tarde hoy</span>
+        </div>
 
-    <!-- Puestos por zonas; filas-N y columnas-N sirven al CSS para el tamaño de las tarjetas -->
-    <main class="vista-puestos filas-<?php echo $filas; ?> columnas-<?php echo $columnas; ?>">
-        <?php if (empty($modulos)) { ?>
-            <p class="mensaje-vacio">Esta sala todavía no tiene puestos.</p>
+        <?php if (empty($modulos_de_sala)) { ?>
+            <p class="mensaje-vacio">Esta sala todavía no tiene módulos.</p>
         <?php } ?>
 
-        <?php if (!empty($puestos_squad)) { ?>
-            <section class="grupo-formato">
-                <h3 class="titulo-formato">Arena Squad <span class="capacidad-bloque">— Capacidad: <?php echo $total_squad['puestos']; ?> puestos (<?php echo $total_squad['libres']; ?>/<?php echo $total_squad['puestos']; ?> libres)</span></h3>
-                <div class="lista-squad">
-                    <?php foreach ($puestos_squad as $puesto) { ?>
-                        <?php include '../includes/tarjeta_puesto.php'; ?>
-                    <?php } ?>
-                </div>
-            </section>
-        <?php } ?>
-
-        <?php if (!empty($puestos_party)) { ?>
-            <section class="grupo-formato">
-                <h3 class="titulo-formato">Zona Party <span class="capacidad-bloque">— Capacidad: <?php echo $total_party['puestos']; ?> puestos (<?php echo $total_party['libres']; ?>/<?php echo $total_party['puestos']; ?> libres)</span></h3>
-                <div class="lista-party">
-                    <?php foreach ($puestos_party as $puesto) { ?>
-                        <?php include '../includes/tarjeta_puesto.php'; ?>
-                    <?php } ?>
-                </div>
-            </section>
-        <?php } ?>
-
-        <?php if (!empty($parejas)) { ?>
-            <section class="grupo-formato">
-                <h3 class="titulo-formato">Zona Dúo <span class="capacidad-bloque">— <?php echo count($modulos_duo); ?> módulos de 2 puestos (<?php echo $total_duo['libres']; ?>/<?php echo $total_duo['puestos']; ?> libres)</span></h3>
-                <div class="lista-duo">
-                    <!-- Una caja por módulo dúo: arriba su nombre y libres, debajo sus dos puestos -->
-                    <?php foreach ($modulos_duo as $modulo_duo) { ?>
-                        <div class="caja-pareja">
-                            <p class="titulo-modulo">
-                                Módulo Dúo <?php echo $modulo_duo['numero']; ?>
-                                (Cap. <?php echo $modulo_duo['resumen']['puestos']; ?> puestos)
-                                — <?php echo $modulo_duo['resumen']['libres']; ?>/<?php echo $modulo_duo['resumen']['puestos']; ?> libres
-                            </p>
-                            <?php foreach ($modulo_duo['puestos'] as $puesto) { ?>
-                                <?php include '../includes/tarjeta_puesto.php'; ?>
-                            <?php } ?>
-                        </div>
-                    <?php } ?>
-                </div>
-            </section>
-        <?php } ?>
-
-        <?php if (!empty($puestos_solo)) { ?>
-            <section class="grupo-formato">
-                <h3 class="titulo-formato">Zona Solo <span class="capacidad-bloque">— Capacidad: <?php echo $total_solo['puestos']; ?> puestos (<?php echo $total_solo['libres']; ?>/<?php echo $total_solo['puestos']; ?> libres)</span></h3>
-                <div class="lista-solo">
-                    <?php foreach ($puestos_solo as $puesto) { ?>
-                        <?php include '../includes/tarjeta_puesto.php'; ?>
-                    <?php } ?>
-                </div>
-            </section>
-        <?php } ?>
+        <div class="rejilla-modulos">
+            <?php foreach ($modulos_de_sala as $modulo) { ?>
+                <?php include '../includes/tarjeta_modulo.php'; ?>
+            <?php } ?>
+        </div>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>

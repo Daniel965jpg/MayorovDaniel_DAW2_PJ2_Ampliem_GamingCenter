@@ -1,5 +1,5 @@
 // JS DEL PROYECTO
-// Lo cargan login.php, sala.php y ocupados.php; cada parte mira antes si su elemento existe
+// Lo cargan login.php, sala.php, ocupados.php y las vistas admin; cada parte mira antes si su elemento existe
 
 // Colores oscuros que usamos en todos los SweetAlert
 const FONDO_MODAL = "#161b22";
@@ -99,7 +99,7 @@ function enviarFiltros() {
 }
 
 
-// Tarjetas: pedimos confirmación antes de ocupar o liberar
+// Módulos: pedimos confirmación antes de ocupar o liberar
 // Color del botón según la zona: azul PC, morado consolas y dorado VIP
 function colorSala(tipo) {
     let color;
@@ -118,10 +118,19 @@ function colorSala(tipo) {
 function confirmarCambio(enlace) {
     const tipo = enlace.getAttribute("data-tipo");
 
+    // Si el módulo está reservado, data-aviso trae la hora de la reserva y la enseñamos antes de ocupar
+    const aviso = enlace.getAttribute("data-aviso");
+    let icono = "question";
+    let texto = "El cambio quedará guardado en el histórico.";
+    if (aviso != null && aviso.length > 0) {
+        icono = "warning";
+        texto = aviso + " " + texto;
+    }
+
     Swal.fire({
-        icon: "question",
+        icon: icono,
         title: "¿" + enlace.title + "?",
-        text: "El cambio quedará guardado en el histórico.",
+        text: texto,
         showCancelButton: true,
         confirmButtonText: "Sí, confirmar",
         cancelButtonText: "Cancelar",
@@ -158,9 +167,172 @@ function confirmarCierre() {
     Swal.fire({
         icon: "warning",
         title: "¿Estás seguro?",
-        text: "Se liberarán todos los dispositivos y se cerrará el registro",
+        text: "Se cerrarán todas las ocupaciones abiertas. Las reservas en curso no se tocan.",
         showCancelButton: true,
         confirmButtonText: "Sí, cerrar el local",
+        cancelButtonText: "Cancelar",
+        background: FONDO_MODAL,
+        color: TEXTO_MODAL,
+        confirmButtonColor: "#ff4655",
+        cancelButtonColor: COLOR_CANCELAR,
+        customClass: {
+            popup: "swal-peligro"
+        },
+        heightAuto: false
+    }).then(function (resultado) {
+        if (resultado.isConfirmed) {
+            window.location.href = enlace.href;
+        }
+    });
+
+    return false;
+}
+
+
+// Admin - formulario de usuario (crear y editar)
+// Si existe el campo oculto id_usuario estamos editando: la contraseña pasa a ser opcional
+// y antes de enviar pedimos confirmación (es un UPDATE)
+const formularioUsuario = document.getElementById("formulario-usuario");
+if (formularioUsuario != null) {
+    formularioUsuario.onsubmit = validarFormularioUsuario;
+    document.getElementById("username").onblur = validarUsername;
+    document.getElementById("nom_real").onblur = validarNomReal;
+    document.getElementById("cognom_real").onblur = validarCognomReal;
+    document.getElementById("rol_usuario").onchange = validarRolUsuario;
+    document.getElementById("password").onblur = validarPasswordUsuario;
+}
+
+function estamosEditando() {
+    return document.getElementById("id_usuario") != null;
+}
+
+function validarFormularioUsuario() {
+    // Las llamamos todas para que se vean todos los errores a la vez
+    const usernameValido = validarUsername();
+    const nomValido = validarNomReal();
+    const cognomValido = validarCognomReal();
+    const rolValido = validarRolUsuario();
+    const passwordValida = validarPasswordUsuario();
+
+    if (!usernameValido || !nomValido || !cognomValido || !rolValido || !passwordValida) {
+        avisoFormulario("Revisa los campos marcados en rojo.");
+        return false;
+    }
+
+    // Crear: un INSERT, se envía directamente
+    if (!estamosEditando()) {
+        return true;
+    }
+
+    // Editar: el formulario solo se envía si se confirma en el SweetAlert
+    Swal.fire({
+        icon: "question",
+        title: "¿Guardar los cambios?",
+        text: "Se actualizarán los datos de " + document.getElementById("username").value + ".",
+        showCancelButton: true,
+        confirmButtonText: "Sí, guardar",
+        cancelButtonText: "Cancelar",
+        background: FONDO_MODAL,
+        color: TEXTO_MODAL,
+        confirmButtonColor: "#00d2ff",
+        cancelButtonColor: COLOR_CANCELAR,
+        customClass: {
+            popup: "swal-sala-pc"
+        },
+        heightAuto: false
+    }).then(function (resultado) {
+        // submit() desde JS no vuelve a lanzar onsubmit, así que no entra en bucle
+        if (resultado.isConfirmed) {
+            document.getElementById("formulario-usuario").submit();
+        }
+    });
+
+    return false;
+}
+
+// Comprueba un campo de texto obligatorio y escribe el error debajo
+function campoObligatorio(idCampo, mensaje) {
+    const valor = document.getElementById(idCampo).value;
+    const error = document.getElementById(idCampo + "-error");
+
+    if (valor == null || valor.length == 0 || /^\s+$/.test(valor)) {
+        error.textContent = mensaje;
+        return false;
+    }
+
+    error.textContent = "";
+    return true;
+}
+
+function validarUsername() {
+    if (!campoObligatorio("username", "Falta escribir el usuario.")) {
+        return false;
+    }
+
+    // \w son letras, números y guion bajo (lo mismo que comprueba el proceso)
+    const valor = document.getElementById("username").value;
+    if (!(/^\w+$/.test(valor))) {
+        document.getElementById("username-error").textContent = "Solo letras, números y guion bajo, sin espacios.";
+        return false;
+    }
+
+    return true;
+}
+
+function validarNomReal() {
+    return campoObligatorio("nom_real", "Falta escribir el nombre.");
+}
+
+function validarCognomReal() {
+    return campoObligatorio("cognom_real", "Falta escribir el apellido.");
+}
+
+function validarRolUsuario() {
+    // La primera opción ("- Selecciona un rol -") tiene value vacío
+    const valor = document.getElementById("rol_usuario").value;
+    const error = document.getElementById("rol-error");
+
+    if (valor.length == 0) {
+        error.textContent = "Elige un rol.";
+        return false;
+    }
+
+    error.textContent = "";
+    return true;
+}
+
+function validarPasswordUsuario() {
+    // Al editar se puede dejar vacía (se mantiene la actual)
+    if (estamosEditando() && document.getElementById("password").value.length == 0) {
+        document.getElementById("password-error").textContent = "";
+        return true;
+    }
+    return campoObligatorio("password", "Falta escribir la contraseña.");
+}
+
+function avisoFormulario(texto) {
+    Swal.fire({
+        icon: "warning",
+        title: "¡Ups! Faltan datos",
+        text: texto,
+        confirmButtonText: "Vale, lo corrijo",
+        background: FONDO_MODAL,
+        color: TEXTO_MODAL,
+        confirmButtonColor: "#00d2ff",
+        heightAuto: false
+    });
+}
+
+
+// Admin - eliminar usuario: aviso en rojo antes del DELETE
+// Hay un botón por fila, por eso el enlace llega por parámetro (onclick="return confirmarEliminarUsuario(this)")
+function confirmarEliminarUsuario(enlace) {
+    Swal.fire({
+        icon: "warning",
+        title: "¿Eliminar a " + enlace.getAttribute("data-nombre") + "?",
+        text: "Se borrará para siempre junto con sus reservas futuras. Su histórico se conserva sin nombre.",
+        showCancelButton: true,
+        confirmButtonText: "Sí, eliminar",
         cancelButtonText: "Cancelar",
         background: FONDO_MODAL,
         color: TEXTO_MODAL,

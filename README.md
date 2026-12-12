@@ -124,3 +124,97 @@ Las **vistas** solo leen de la base de datos y pintan la página. Los **procesos
 - [Diagrama de Gantt](documentacion/Diagrama_de_Gantt_PJ5_F5_GamingCenter.xlsx)
 - [Plantilla de daily meeting](documentacion/Plantilla%20Scrum%20daily%20meeting%20-%20Grupo%202%20(DAW2).xlsx)
 - [Mockup en Figma](documentacion/HIDDEN.fig)
+
+---
+
+## Guía de commits y push (PJ2, por fases)
+
+Esto es solo una chuleta con los comandos preparados. Cada fase va en un único commit, así el historial se lee por fases y no hay que decidir qué subir y qué no.
+
+**Fase 1 y 2: ya hechas**
+
+- `f53ac69` estructura inicial de la primera parte del proyecto.
+- `88729de` nueva base de datos (módulos, puestos, reservas y datos de prueba).
+
+**Fase 3: roles, estados en tiempo real y panel (es la actual)**
+
+Toda la fase 3 va en un solo commit. Primero ver qué hay pendiente:
+
+```powershell
+git status
+```
+
+Esto es lo que sale ahora mismo (modificados, borrado y archivos nuevos):
+
+```
+ M README.md
+ M css/responsive.css
+ M css/styles.css
+ M includes/funciones.php
+ D includes/tarjeta_puesto.php
+ M js/script.js
+ M procs/cambiar_estado_proc.php
+ M procs/cierre_local_proc.php
+ M procs/login_proc.php
+ M vistas/dashboard.php
+ M vistas/historico.php
+ M vistas/ocupados.php
+ M vistas/sala.php
+?? includes/control_rol.php
+?? includes/estado_modulos.php
+?? includes/menu.php
+?? includes/tarjeta_modulo.php
+?? uploads/
+?? vistas/mantenimiento.php
+```
+
+Añadimos exactamente esos archivos (el borrado de `tarjeta_puesto.php` también se añade con `git add`):
+
+```powershell
+git add README.md css/responsive.css css/styles.css includes/funciones.php includes/tarjeta_puesto.php js/script.js procs/cambiar_estado_proc.php procs/cierre_local_proc.php procs/login_proc.php vistas/dashboard.php vistas/historico.php vistas/ocupados.php vistas/sala.php includes/control_rol.php includes/estado_modulos.php includes/menu.php includes/tarjeta_modulo.php uploads/salas/.gitkeep vistas/mantenimiento.php
+```
+
+Comprobar que todo está en verde (staged) y no queda nada fuera:
+
+```powershell
+git status
+```
+
+Commit único de la fase 3:
+
+```powershell
+git commit -m "fase 3: roles en BD, estados lliure/ocupat/reservat en tiempo real, menú único, panel por rol, sala con módulos y puestos, histórico y mantenimiento, estilos neón y responsive"
+```
+
+Subir a GitHub:
+
+```powershell
+git push origin main
+```
+
+*Qué incluye este commit:*
+
+- Control de rol leído de la BD en cada vista y proceso (`control_rol.php`), con login adaptado a los 4 roles.
+- Estado de los módulos calculado en tiempo real (`estado_modulos.php`), sin columna de estado.
+- Menú único con logo, enlaces por rol, usuario y cerrar sesión (`menu.php`).
+- Panel con 3 zonas y una cuarta tarjeta según el rol, y sala con banner, módulos y puestos (`tarjeta_modulo.php` sustituye a `tarjeta_puesto.php`).
+- Histórico adaptado, vista de mantenimiento y cambios de JS.
+- Estilos Hidden Arena (neón, vídeo de fondo, navbar) y responsive.
+- Carpeta `uploads/salas/` (con un `.gitkeep` para que Git la suba aunque esté vacía).
+
+Comprobar que ha quedado bien:
+
+```powershell
+git log --oneline
+```
+
+**Fases que vienen**
+
+| Fase | Contenido | Mensaje de commit |
+|---|---|---|
+| 4 | CRUD de usuarios (con borrado en transacción de sus reservas futuras) | `fase 4: CRUD usuarios` |
+| 5 | CRUD de salas con subida de imagen | `fase 5: CRUD salas con imagen` |
+| 6 | CRUD de módulos y de llocs, y gestión de puestos por módulo | `fase 6: CRUD módulos y llocs` |
+| 7 | Reservas del gamemaster y mantenimiento | `fase 7: reservas y mantenimiento` |
+
+En cada fase repetimos lo mismo: `git status`, `git add` de sus archivos, `git commit -m "..."` y `git push origin main` al terminar el día.

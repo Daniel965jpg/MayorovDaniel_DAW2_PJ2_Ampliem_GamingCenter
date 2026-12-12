@@ -16,30 +16,61 @@
         gap: 10px;
     }
 
-    /* Panel */
-    .pagina-panel {
-        height: auto;
-        min-height: 100vh;
+    /* Menú: en pantallas medianas y pequeñas pasa a hamburguesa (logo + botón, lista debajo) */
+    .menu {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding: 0 20px;
     }
 
+    .menu-hamburguesa {
+        display: block;
+        padding: 14px 0;
+        color: var(--texto);
+        cursor: pointer;
+    }
+
+    .menu-desplegable {
+        display: none;
+        flex-basis: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        border-top: 1px solid var(--borde);
+    }
+
+    .menu-check:checked ~ .menu-desplegable {
+        display: flex;
+    }
+
+    .menu-lista {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .menu-enlace {
+        padding: 14px 8px;
+        border-bottom: 0;
+        border-left: 3px solid transparent;
+    }
+
+    .menu-activo {
+        border-left-color: var(--color-pc);
+    }
+
+    .menu-derecha {
+        flex-direction: column;
+        align-items: stretch;
+        border-top: 1px solid var(--borde);
+    }
+
+    .menu-usuario {
+        padding: 12px 8px;
+    }
+
+    /* Panel: 2 tarjetas por fila en tablet */
     .zonas {
         grid-template-columns: repeat(2, 1fr);
-        gap: 20px;
-        padding: 20px;
-    }
-
-    .tarjeta-zona {
-        min-height: 260px;
-    }
-
-    /* Sala */
-    .vista-puestos.filas-3 {
-        --alto-puesto: clamp(110px, calc((100vh - 325px) / 3), 320px);
-    }
-
-    .vista-puestos.filas-2,
-    .vista-puestos.filas-1 {
-        --alto-puesto: clamp(110px, calc((100vh - 285px) / 2), 320px);
     }
 }
 
@@ -72,12 +103,7 @@
         align-items: stretch;
     }
 
-    .usuario-activo {
-        justify-content: center;
-    }
-
     .boton-cabecera,
-    .boton-salir,
     .boton-cierre {
         display: block;
         padding: 12px 14px;
@@ -105,56 +131,38 @@
     }
 
     /* Panel */
-    .zonas {
-        grid-template-columns: 1fr;
-        gap: 16px;
+    .panel-contenido,
+    .contenido-sala,
+    .vista-ocupados {
         padding: 16px;
     }
 
+    .zonas,
+    .rejilla-modulos {
+        grid-template-columns: 1fr;
+    }
+
     .tarjeta-zona {
-        min-height: 200px;
-        padding: 24px 16px;
+        min-height: 0;
     }
 
-    .icono-dashboard {
-        font-size: 3rem;
+    /* Sala */
+    .banner-sala {
+        min-height: 150px;
     }
 
-    .tarjeta-zona h2 {
-        font-size: 1.3rem;
+    .banner-texto {
+        padding: 16px;
     }
 
-    /* Sala y ocupados */
-    :root,
-    .vista-puestos.filas-1,
-    .vista-puestos.filas-2,
-    .vista-puestos.filas-3 {
-        --ancho-puesto: 150px;
-        --alto-puesto: 170px;
+    .banner-texto h1 {
+        font-size: 1.2rem;
     }
 
-    .vista-puestos,
-    .vista-ocupados {
+    .boton-modulo {
         padding: 12px 16px;
     }
 
-    .vista-puestos {
-        align-self: stretch;
-    }
-
-    .lista-squad,
-    .lista-solo,
-    .lista-party,
-    .lista-duo,
-    .lista-ocupados {
-        justify-content: center;
-        gap: 12px;
-    }
-
-
-    .grupo-formato {
-        margin-bottom: 20px;
-    }
     /* Filtros */
     .caja-filtros {
         flex-direction: column;
@@ -216,15 +224,6 @@
         margin-bottom: 14px;
     }
 
-    /* Sala y ocupados */
-    .caja-pareja {
-        gap: 8px;
-    }
-
-    .nombre-puesto {
-        font-size: 0.95rem;
-    }
-
     /* Histórico */
     .tabla-historico th,
     .tabla-historico td {
@@ -234,32 +233,51 @@
 }
 
 
-/* ===== CAPACIDAD (PANEL Y SALA) EN PANTALLAS PEQUEÑAS ===== */
+/* Menú hamburguesa: el botón de cerrar sesión mantiene su borde rojo */
+@media (max-width: 1024px) {
+    .menu-salir {
+        margin: 8px;
+        border: 1px solid var(--color-ocupado);
+        text-align: center;
+    }
+}
+
+
+/* Plantilla CRUD en móvil: formulario a una columna y botones a lo ancho */
 @media (max-width: 768px) {
-
-    .badge-capacidad {
-        white-space: normal;
+    .crud-contenido {
+        padding: 16px 12px;
     }
 
-    .tarjeta-zona {
-        min-height: 0;
+    .crud-panel-cabecera {
+        flex-wrap: wrap;
+        padding: 16px;
     }
-}
 
-/* ===== MÓVILES PEQUEÑOS: TÍTULO DEL MÓDULO DÚO (hasta 480px) ===== */
-@media (max-width: 480px) {
-    .titulo-modulo {
-        font-size: 0.7rem;
+    .crud-tabla th,
+    .crud-tabla td {
+        padding: 10px 12px;
+        font-size: 0.85rem;
     }
-}
 
-/* ===== MÓVILES MUY ESTRECHOS (hasta 360px) ===== */
-@media (max-width: 360px) {
-    :root,
-    .vista-puestos.filas-1,
-    .vista-puestos.filas-2,
-    .vista-puestos.filas-3 {
-        --ancho-puesto: 120px;
-        --alto-puesto: 150px;
+    .crud-formulario {
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+
+    .crud-campo input,
+    .crud-campo select {
+        min-height: 44px;
+    }
+
+    .crud-botones {
+        flex-direction: column-reverse;
+    }
+
+    .boton-guardar,
+    .boton-cancelar {
+        width: 100%;
+        padding: 12px;
+        text-align: center;
     }
 }

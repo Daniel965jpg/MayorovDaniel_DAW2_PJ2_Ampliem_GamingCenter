@@ -19,41 +19,24 @@ function camposVacios($campo1, $campo2) {
     return $error;
 }
 
-// Elegimos la imagen del puesto por su nombre (SIM, VR) o por el tipo de sala
-function imagenPuesto($nombre, $tipo_sala) {
-    if (preg_match('/SIM/', $nombre)) {
-        $imagen = '../img/simulador-coche.png';
-    } elseif (preg_match('/VR/', $nombre)) {
-        $imagen = '../img/gafasrv.webp';
-    } elseif ($tipo_sala == 'vip') {
-        $imagen = '../img/ordenador-salavip.jpg';
-    } elseif ($tipo_sala == 'consola') {
-        $imagen = '../img/consola-sala.png';
-    } else {
-        $imagen = '../img/ordenador-estandar.png';
+// Cuenta cuántos módulos de una lista están Lliure, Ocupat y Reservat.
+// Cada módulo de la lista trae su 'estado' ya calculado (viene de estado_modulos.php)
+function contarEstados($lista) {
+    $conteo = ['total' => 0, 'lliure' => 0, 'ocupat' => 0, 'reservat' => 0];
+    foreach ($lista as $modulo) {
+        $conteo['total'] = $conteo['total'] + 1;
+        $conteo[$modulo['estado']] = $conteo[$modulo['estado']] + 1;
     }
-    return $imagen;
+    return $conteo;
 }
 
-// Contamos cuántos puestos hay en una lista y cuántos están libres
-function resumenPuestos($lista) {
-    $resumen = ['puestos' => 0, 'libres' => 0];
-    foreach ($lista as $puesto) {
-        $resumen['puestos'] = $resumen['puestos'] + 1;
-        if ($puesto['estado'] == 'lliure') {
-            $resumen['libres'] = $resumen['libres'] + 1;
-        }
+// Ruta de la imagen de una sala. Si la sala no tiene imagen o el archivo no está
+// en uploads/salas/, devolvemos vacío y la vista pinta un fondo oscuro en su lugar
+function imagenSala($imagen) {
+    $ruta = '';
+    if (!empty($imagen) && file_exists('../uploads/salas/' . $imagen)) {
+        $ruta = '../uploads/salas/' . $imagen;
     }
-    return $resumen;
-}
-
-// Número con la palabra en singular o plural ("1 ocupado", "3 ocupados")
-function textoCantidad($numero, $singular, $plural) {
-    if ($numero == 1) {
-        $texto = $numero . ' ' . $singular;
-    } else {
-        $texto = $numero . ' ' . $plural;
-    }
-    return $texto;
+    return $ruta;
 }
 ?>
