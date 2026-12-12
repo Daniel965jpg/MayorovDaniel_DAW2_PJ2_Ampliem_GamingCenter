@@ -1760,3 +1760,56 @@ body > .mensaje-aviso {
     max-width: 820px;
     margin: 0 auto;
 }
+
+/* Etiquetas de tipo de sala con el color de su zona */
+.etiqueta-tipo-pc {
+    color: var(--color-pc);
+    background-color: rgba(0, 210, 255, 0.12);
+}
+
+.etiqueta-tipo-consola {
+    color: var(--color-consola);
+    background-color: rgba(168, 85, 247, 0.15);
+}
+
+.etiqueta-tipo-vip {
+    color: var(--color-vip);
+    background-color: rgba(245, 158, 11, 0.15);
+}
+
+/* Miniatura de la imagen en el listado y la imagen actual en el formulario */
+.crud-miniatura {
+    display: block;
+    width: 90px;
+    height: 56px;
+    object-fit: cover;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+}
+
+.crud-miniatura-vacia {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--bg-input);
+    color: var(--texto-secundario);
+}
+
+.crud-imagen-actual {
+    width: 100%;
+    max-width: 360px;
+    height: 180px;
+    object-fit: cover;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+}
+
+/* Campo que ocupa las dos columnas del formulario (la imagen) */
+.crud-campo-ancho {
+    grid-column: 1 / -1;
+}
+
+.crud-campo input[type="file"] {
+    cursor: pointer;
+}

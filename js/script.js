@@ -352,6 +352,133 @@ function confirmarEliminarUsuario(enlace) {
 }
 
 
+// Admin - formulario de sala (crear y editar)
+// Igual que el de usuarios: si existe el campo oculto id_sala estamos editando y pedimos confirmación
+const formularioSalaAdmin = document.getElementById("formulario-sala-admin");
+if (formularioSalaAdmin != null) {
+    formularioSalaAdmin.onsubmit = validarFormularioSala;
+    document.getElementById("nombre_sala").onblur = validarNombreSala;
+    document.getElementById("tipo_sala").onchange = validarTipoSala;
+    document.getElementById("imagen_sala").onchange = validarImagenSala;
+}
+
+function validarFormularioSala() {
+    const nombreValido = validarNombreSala();
+    const tipoValido = validarTipoSala();
+    const imagenValida = validarImagenSala();
+
+    if (!nombreValido || !tipoValido || !imagenValida) {
+        avisoFormulario("Revisa los campos marcados en rojo.");
+        return false;
+    }
+
+    // Crear: un INSERT, se envía directamente
+    if (document.getElementById("id_sala") == null) {
+        return true;
+    }
+
+    Swal.fire({
+        icon: "question",
+        title: "¿Guardar los cambios?",
+        text: "Se actualizará la sala " + document.getElementById("nombre_sala").value + ".",
+        showCancelButton: true,
+        confirmButtonText: "Sí, guardar",
+        cancelButtonText: "Cancelar",
+        background: FONDO_MODAL,
+        color: TEXTO_MODAL,
+        confirmButtonColor: "#00d2ff",
+        cancelButtonColor: COLOR_CANCELAR,
+        customClass: {
+            popup: "swal-sala-pc"
+        },
+        heightAuto: false
+    }).then(function (resultado) {
+        if (resultado.isConfirmed) {
+            document.getElementById("formulario-sala-admin").submit();
+        }
+    });
+
+    return false;
+}
+
+function validarNombreSala() {
+    return campoObligatorio("nombre_sala", "Falta escribir el nombre de la sala.");
+}
+
+function validarTipoSala() {
+    const valor = document.getElementById("tipo_sala").value;
+    const error = document.getElementById("tipo_sala-error");
+
+    if (valor.length == 0) {
+        error.textContent = "Elige el tipo de sala.";
+        return false;
+    }
+
+    error.textContent = "";
+    return true;
+}
+
+// La imagen es opcional; si hay una elegida, miramos que la extensión sea de imagen.
+// El tamaño (2 MB) lo controla el servidor
+function validarImagenSala() {
+    const valor = document.getElementById("imagen_sala").value;
+    const error = document.getElementById("imagen_sala-error");
+
+    if (valor.length > 0 && !(/\.(jpg|jpeg|png|webp)$/i.test(valor))) {
+        error.textContent = "Solo se permiten imágenes JPG, JPEG, PNG o WEBP.";
+        return false;
+    }
+
+    error.textContent = "";
+    return true;
+}
+
+
+// Admin - eliminar sala: si tiene módulos solo avisamos (no se puede borrar);
+// si está vacía, aviso en rojo antes del DELETE
+function confirmarEliminarSala(enlace) {
+    const nombre = enlace.getAttribute("data-nombre");
+    const modulos = Number(enlace.getAttribute("data-modulos"));
+
+    if (modulos > 0) {
+        Swal.fire({
+            icon: "info",
+            title: "No se puede eliminar",
+            text: nombre + " tiene " + modulos + " módulos. Bórralos o muévelos a otra sala antes.",
+            confirmButtonText: "Entendido",
+            background: FONDO_MODAL,
+            color: TEXTO_MODAL,
+            confirmButtonColor: "#00d2ff",
+            heightAuto: false
+        });
+        return false;
+    }
+
+    Swal.fire({
+        icon: "warning",
+        title: "¿Eliminar la sala?",
+        text: nombre + " se borrará para siempre junto con su imagen.",
+        showCancelButton: true,
+        confirmButtonText: "Sí, eliminar",
+        cancelButtonText: "Cancelar",
+        background: FONDO_MODAL,
+        color: TEXTO_MODAL,
+        confirmButtonColor: "#ff4655",
+        cancelButtonColor: COLOR_CANCELAR,
+        customClass: {
+            popup: "swal-peligro"
+        },
+        heightAuto: false
+    }).then(function (resultado) {
+        if (resultado.isConfirmed) {
+            window.location.href = enlace.href;
+        }
+    });
+
+    return false;
+}
+
+
 // Mensajes del servidor: PHP deja el texto en un div oculto (aviso-error o aviso-exito)
 // y aquí lo enseñamos en un SweetAlert
 const avisoError = document.getElementById("aviso-error");
