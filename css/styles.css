@@ -1813,3 +1813,274 @@ body > .mensaje-aviso {
 .crud-campo input[type="file"] {
     cursor: pointer;
 }
+
+
+/* ===== BARRA DE FILTROS COMPACTA (una sola línea) =====
+   Para los CRUD de módulos e inventario: los campos van en fila, sin etiquetas encima */
+
+.barra-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 20px;
+    background-color: var(--bg-tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+}
+
+.barra-filtros i {
+    color: var(--texto-secundario);
+}
+
+.barra-filtros input,
+.barra-filtros select {
+    padding: 7px 10px;
+    background-color: var(--bg-input);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    color: var(--texto);
+    font-size: 0.85rem;
+    color-scheme: dark;
+}
+
+.barra-filtros input[type="text"] {
+    min-width: 200px;
+}
+
+.barra-filtros .boton-filtrar,
+.barra-filtros .boton-limpiar {
+    padding: 7px 14px;
+    font-size: 0.85rem;
+}
+
+/* Filtro rápido en "pastillas" (Todos, Almacén, Asignados, Averiados) */
+.pastillas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.pastilla {
+    padding: 6px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 20px;
+    color: var(--texto-secundario);
+    font-size: 0.8rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.pastilla:hover {
+    color: var(--texto);
+}
+
+.pastilla-activa {
+    border-color: var(--color-pc);
+    background-color: rgba(0, 210, 255, 0.12);
+    color: var(--color-pc);
+}
+
+/* Botón pequeño para las acciones de puestos */
+.boton-puestos {
+    display: inline-block;
+    padding: 8px 14px;
+    border: 1px solid var(--color-consola);
+    border-radius: 8px;
+    color: var(--color-consola);
+    font-size: 0.85rem;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.boton-puestos:hover {
+    background-color: var(--color-consola);
+    color: var(--bg-principal);
+}
+
+/* Formulario de una línea dentro de una fila de la tabla (asignar a módulo) */
+.form-en-linea {
+    display: flex;
+    gap: 6px;
+}
+
+.form-en-linea select {
+    padding: 6px 8px;
+    background-color: var(--bg-input);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    color: var(--texto);
+    font-size: 0.8rem;
+}
+
+.form-en-linea button {
+    padding: 6px 12px;
+    background-color: var(--lliure-fondo);
+    border: 1px solid var(--lliure-texto);
+    border-radius: 8px;
+    color: var(--lliure-texto);
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+/* Número de puestos frente a capacidad; en naranja si el módulo no tiene ninguno operativo */
+.capacidad {
+    color: var(--texto);
+    font-weight: bold;
+}
+
+.capacidad-aviso {
+    color: var(--reservat-texto);
+}
+
+.icono-dispositivo {
+    width: 18px;
+    margin-right: 6px;
+    color: var(--color-pc);
+    text-align: center;
+}
+
+
+/* ===== GESTIONAR PUESTOS DE UN MÓDULO ===== */
+
+.modulo-resumen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    color: var(--texto-secundario);
+}
+
+.modulo-resumen strong {
+    color: var(--texto);
+    font-size: 1.1rem;
+}
+
+.puestos-columnas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.puestos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+    padding: 20px;
+}
+
+.puesto-tarjeta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 10px;
+    background-color: var(--bg-input);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    text-align: center;
+}
+
+.puesto-tarjeta img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+}
+
+.puesto-nombre {
+    font-weight: bold;
+}
+
+.puesto-tipo {
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+}
+
+.puesto-tarjeta .boton-eliminar,
+.puesto-tarjeta button {
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    text-align: center;
+}
+
+.puesto-tarjeta form {
+    width: 100%;
+}
+
+.puesto-tarjeta button {
+    background-color: var(--lliure-fondo);
+    border: 1px solid var(--lliure-texto);
+    border-radius: 8px;
+    color: var(--lliure-texto);
+    cursor: pointer;
+}
+
+.puesto-bloqueado {
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+}
+
+.aviso-bloqueo {
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    background-color: var(--ocupat-fondo);
+    border: 1px solid var(--ocupat-texto);
+    border-radius: 8px;
+    color: var(--ocupat-texto);
+    font-size: 0.9rem;
+}
+
+/* "Gestionar puestos" en la tarjeta del módulo: ahora como botón claro */
+.enlace-gestionar {
+    align-self: stretch;
+    padding: 7px 10px;
+    border: 1px solid var(--color-consola);
+    border-radius: 8px;
+    color: var(--color-consola);
+    text-align: center;
+}
+
+.enlace-gestionar:hover {
+    background-color: var(--color-consola);
+    color: var(--bg-principal);
+}
+
+
+/* ===== MANTENIMIENTO Y RESERVAS ===== */
+
+/* Reparar: verde de "Lliure" */
+.boton-reparar {
+    display: inline-block;
+    padding: 8px 14px;
+    background-color: var(--lliure-fondo);
+    border: 1px solid var(--lliure-texto);
+    border-radius: 8px;
+    color: var(--lliure-texto);
+    font-size: 0.85rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.boton-reparar:hover {
+    box-shadow: 0 0 12px var(--lliure-suave);
+}
+
+/* Formulario de reserva: los 4 campos en una fila en escritorio */
+.panel-reserva {
+    margin-bottom: 20px;
+}
+
+.formulario-reserva {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+}
+
+.crud-panel-cabecera h2 i {
+    margin-right: 6px;
+    color: var(--color-pc);
+}

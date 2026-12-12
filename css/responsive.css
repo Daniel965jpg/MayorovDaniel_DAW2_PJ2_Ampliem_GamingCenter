@@ -281,3 +281,38 @@
         text-align: center;
     }
 }
+
+
+/* Barra de filtros compacta y gestión de puestos en móvil */
+@media (max-width: 768px) {
+    .barra-filtros input[type="text"] {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .pastillas {
+        margin-left: 0;
+    }
+
+    .puestos-columnas {
+        grid-template-columns: 1fr;
+    }
+
+    .form-en-linea select {
+        max-width: 140px;
+    }
+}
+
+
+/* Formulario de reserva: 2 columnas en tablet y 1 en móvil */
+@media (max-width: 1024px) {
+    .formulario-reserva {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .formulario-reserva {
+        grid-template-columns: 1fr;
+    }
+}

@@ -30,6 +30,17 @@ function contarEstados($lista) {
     return $conteo;
 }
 
+// ¿Puede ir este aparato en este tipo de sala? Los PC van en salas pc y vip;
+// mandos, gafas VR y simuladores, en las salas de consola
+function dispositivoCompatible($tipo_dispositivo, $tipo_sala) {
+    if ($tipo_dispositivo == 'pc') {
+        $compatible = ($tipo_sala == 'pc' || $tipo_sala == 'vip');
+    } else {
+        $compatible = ($tipo_sala == 'consola');
+    }
+    return $compatible;
+}
+
 // Ruta de la imagen de una sala. Si la sala no tiene imagen o el archivo no está
 // en uploads/salas/, devolvemos vacío y la vista pinta un fondo oscuro en su lugar
 function imagenSala($imagen) {

@@ -2,7 +2,8 @@
 // TARJETA DE UN MÓDULO
 // La incluyen sala.php y ocupados.php dentro de su foreach. Necesita $modulo (viene de
 // estado_modulos.php), $rol_actual, $mi_id y $desde_ocupados (true si estamos en ocupados.php,
-// para que los botones vuelvan allí). Los botones solo los ve el gamemaster.
+// para que los botones vuelvan allí). Ocupar/liberar/reservar solo los ve el gamemaster;
+// "Gestionar puestos" lo ven el gamemaster y el admin.
 
 if ($modulo['operativos'] > 0) {
     $hay_puestos = true;
@@ -94,7 +95,8 @@ $enlace_base = '../procs/cambiar_estado_proc.php?id_modulo=' . $modulo['id_modul
             <?php } ?>
         </div>
     <?php } ?>
-    <?php if ($rol_actual == 'admin') { ?>
+    <?php if ($rol_actual == 'admin' || $rol_actual == 'gamemaster') { ?>
+        <!-- Añadir o quitar puestos del módulo (Pas 6: adecuar un Dúo a 3 clientes, por ejemplo) -->
         <a href="admin_modulo_llocs.php?id=<?php echo $modulo['id_modulo']; ?>" class="enlace-gestionar"><i class="fa-solid fa-gear"></i> Gestionar puestos</a>
     <?php } ?>
 </article>

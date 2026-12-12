@@ -479,6 +479,307 @@ function confirmarEliminarSala(enlace) {
 }
 
 
+// Confirmaciones genéricas para los botones de módulos y puestos.
+// El texto viene en los atributos del propio botón: data-pregunta (título), data-texto
+// y data-peligro="si" para pintarlo en rojo. Así no hace falta una función por botón.
+function opcionesConfirmacion(elemento) {
+    let color = "#00d2ff";
+    let borde = "swal-sala-pc";
+    if (elemento.getAttribute("data-peligro") == "si") {
+        color = "#ff4655";
+        borde = "swal-peligro";
+    }
+
+    return {
+        icon: "question",
+        title: elemento.getAttribute("data-pregunta"),
+        text: elemento.getAttribute("data-texto"),
+        showCancelButton: true,
+        confirmButtonText: "Sí, confirmar",
+        cancelButtonText: "Cancelar",
+        background: FONDO_MODAL,
+        color: TEXTO_MODAL,
+        confirmButtonColor: color,
+        cancelButtonColor: COLOR_CANCELAR,
+        customClass: {
+            popup: borde
+        },
+        heightAuto: false
+    };
+}
+
+// Para enlaces (onclick="return confirmarEnlace(this)"): solo se sigue si se confirma
+function confirmarEnlace(enlace) {
+    Swal.fire(opcionesConfirmacion(enlace)).then(function (resultado) {
+        if (resultado.isConfirmed) {
+            window.location.href = enlace.href;
+        }
+    });
+    return false;
+}
+
+// Para formularios pequeños (onsubmit="return confirmarFormulario(this)")
+function confirmarFormulario(formulario) {
+    Swal.fire(opcionesConfirmacion(formulario)).then(function (resultado) {
+        if (resultado.isConfirmed) {
+            formulario.submit();
+        }
+    });
+    return false;
+}
+
+
+// Admin - formulario de módulo (crear y editar)
+const formularioModulo = document.getElementById("formulario-modulo");
+if (formularioModulo != null) {
+    formularioModulo.onsubmit = validarFormularioModulo;
+    document.getElementById("id_sala_modulo").onchange = validarSalaModulo;
+    document.getElementById("nombre_modulo").onblur = validarNombreModulo;
+    document.getElementById("tipo_modulo_form").onchange = validarTipoModulo;
+    document.getElementById("capacidad").onblur = validarCapacidad;
+}
+
+function validarFormularioModulo() {
+    const salaValida = validarSalaModulo();
+    const nombreValido = validarNombreModulo();
+    const tipoValido = validarTipoModulo();
+    const capacidadValida = validarCapacidad();
+
+    if (!salaValida || !nombreValido || !tipoValido || !capacidadValida) {
+        avisoFormulario("Revisa los campos marcados en rojo.");
+        return false;
+    }
+
+    if (document.getElementById("id_modulo") == null) {
+        return true;
+    }
+
+    Swal.fire({
+        icon: "question",
+        title: "¿Guardar los cambios?",
+        text: "Se actualizará el módulo " + document.getElementById("nombre_modulo").value + ".",
+        showCancelButton: true,
+        confirmButtonText: "Sí, guardar",
+        cancelButtonText: "Cancelar",
+        background: FONDO_MODAL,
+        color: TEXTO_MODAL,
+        confirmButtonColor: "#00d2ff",
+        cancelButtonColor: COLOR_CANCELAR,
+        customClass: {
+            popup: "swal-sala-pc"
+        },
+        heightAuto: false
+    }).then(function (resultado) {
+        if (resultado.isConfirmed) {
+            document.getElementById("formulario-modulo").submit();
+        }
+    });
+
+    return false;
+}
+
+// Comprueba que en un select se haya elegido algo (la primera opción tiene value vacío)
+function selectObligatorio(idCampo, mensaje) {
+    const valor = document.getElementById(idCampo).value;
+    const error = document.getElementById(idCampo + "-error");
+
+    if (valor.length == 0) {
+        error.textContent = mensaje;
+        return false;
+    }
+
+    error.textContent = "";
+    return true;
+}
+
+function validarSalaModulo() {
+    return selectObligatorio("id_sala_modulo", "Elige la sala del módulo.");
+}
+
+function validarTipoModulo() {
+    return selectObligatorio("tipo_modulo_form", "Elige el tipo de módulo.");
+}
+
+function validarNombreModulo() {
+    if (!campoObligatorio("nombre_modulo", "Falta escribir el nombre.")) {
+        return false;
+    }
+    if (!(/^[A-Za-z0-9-]+$/.test(document.getElementById("nombre_modulo").value))) {
+        document.getElementById("nombre_modulo-error").textContent = "Solo letras, números y guiones (ej: S1-DUO-3).";
+        return false;
+    }
+    return true;
+}
+
+function validarCapacidad() {
+    if (!campoObligatorio("capacidad", "Falta la capacidad.")) {
+        return false;
+    }
+
+    const valor = document.getElementById("capacidad").value;
+    const asignados = Number(document.getElementById("asignados").value);
+    const error = document.getElementById("capacidad-error");
+
+    if (isNaN(valor) || Number(valor) < 1 || Number(valor) > 50) {
+        error.textContent = "Tiene que ser un número entre 1 y 50.";
+        return false;
+    }
+    if (Number(valor) < asignados) {
+        error.textContent = "No puede ser menor que los " + asignados + " puestos que ya tiene.";
+        return false;
+    }
+
+    error.textContent = "";
+    return true;
+}
+
+
+// Admin - formulario de puesto (crear y editar)
+const formularioLloc = document.getElementById("formulario-lloc");
+if (formularioLloc != null) {
+    formularioLloc.onsubmit = validarFormularioLloc;
+    document.getElementById("nombre_lloc").onblur = validarNombreLloc;
+    document.getElementById("tipo_dispositivo").onchange = validarTipoDispositivo;
+    document.getElementById("id_modulo_lloc").onchange = validarUbicacionLloc;
+    document.getElementById("estado_lloc").onchange = validarUbicacionLloc;
+}
+
+function validarFormularioLloc() {
+    const nombreValido = validarNombreLloc();
+    const tipoValido = validarTipoDispositivo();
+    const ubicacionValida = validarUbicacionLloc();
+
+    if (!nombreValido || !tipoValido || !ubicacionValida) {
+        avisoFormulario("Revisa los campos marcados en rojo.");
+        return false;
+    }
+
+    if (document.getElementById("id_lloc") == null) {
+        return true;
+    }
+
+    Swal.fire({
+        icon: "question",
+        title: "¿Guardar los cambios?",
+        text: "Se actualizará el puesto " + document.getElementById("nombre_lloc").value + ".",
+        showCancelButton: true,
+        confirmButtonText: "Sí, guardar",
+        cancelButtonText: "Cancelar",
+        background: FONDO_MODAL,
+        color: TEXTO_MODAL,
+        confirmButtonColor: "#00d2ff",
+        cancelButtonColor: COLOR_CANCELAR,
+        customClass: {
+            popup: "swal-sala-pc"
+        },
+        heightAuto: false
+    }).then(function (resultado) {
+        if (resultado.isConfirmed) {
+            document.getElementById("formulario-lloc").submit();
+        }
+    });
+
+    return false;
+}
+
+function validarNombreLloc() {
+    if (!campoObligatorio("nombre_lloc", "Falta escribir el nombre.")) {
+        return false;
+    }
+    if (!(/^[A-Za-z0-9-]+$/.test(document.getElementById("nombre_lloc").value))) {
+        document.getElementById("nombre_lloc-error").textContent = "Solo letras, números y guiones (ej: PC-10).";
+        return false;
+    }
+    return true;
+}
+
+function validarTipoDispositivo() {
+    return selectObligatorio("tipo_dispositivo", "Elige el tipo de dispositivo.");
+}
+
+// Un puesto averiado no puede estar dentro de un módulo
+function validarUbicacionLloc() {
+    const modulo = document.getElementById("id_modulo_lloc").value;
+    const estado = document.getElementById("estado_lloc").value;
+    const error = document.getElementById("id_modulo_lloc-error");
+
+    if (estado == "averiat" && modulo.length > 0) {
+        error.textContent = "Un puesto averiado tiene que estar en el almacén.";
+        return false;
+    }
+
+    error.textContent = "";
+    return true;
+}
+
+
+// Reservas: formulario de nueva reserva
+// "hoy" y "ahora" vienen de MySQL en dos campos ocultos. Con el formato 2026-12-20 y 17:00
+// se pueden comparar como texto, igual que en reserva_crear_proc.php
+const formularioReserva = document.getElementById("formulario-reserva");
+if (formularioReserva != null) {
+    formularioReserva.onsubmit = validarFormularioReserva;
+    document.getElementById("id_modulo_reserva").onchange = validarModuloReserva;
+    document.getElementById("fecha_reserva").onchange = validarFechaReserva;
+    document.getElementById("hora_inicio").onchange = validarHorasReserva;
+    document.getElementById("hora_fin").onchange = validarHorasReserva;
+}
+
+function validarFormularioReserva() {
+    const moduloValido = validarModuloReserva();
+    const fechaValida = validarFechaReserva();
+    const horasValidas = validarHorasReserva();
+
+    if (!moduloValido || !fechaValida || !horasValidas) {
+        avisoFormulario("Revisa los campos marcados en rojo.");
+        return false;
+    }
+    // Crear es un INSERT: se envía directamente (solapes y puestos los mira el servidor)
+    return true;
+}
+
+function validarModuloReserva() {
+    return selectObligatorio("id_modulo_reserva", "Elige el módulo que quieres reservar.");
+}
+
+function validarFechaReserva() {
+    if (!campoObligatorio("fecha_reserva", "Elige el día.")) {
+        return false;
+    }
+    if (document.getElementById("fecha_reserva").value < document.getElementById("hoy").value) {
+        document.getElementById("fecha_reserva-error").textContent = "Ese día ya ha pasado.";
+        return false;
+    }
+    return true;
+}
+
+function validarHorasReserva() {
+    const inicioValido = campoObligatorio("hora_inicio", "Falta la hora de inicio.");
+    const finValido = campoObligatorio("hora_fin", "Falta la hora de fin.");
+    if (!inicioValido || !finValido) {
+        return false;
+    }
+
+    const inicio = document.getElementById("hora_inicio").value;
+    const fin = document.getElementById("hora_fin").value;
+
+    if (fin <= inicio) {
+        document.getElementById("hora_fin-error").textContent = "Tiene que ser más tarde que la hora de inicio.";
+        return false;
+    }
+
+    // Si es para hoy, no puede empezar antes de ahora
+    const fecha = document.getElementById("fecha_reserva").value;
+    const ahora = document.getElementById("ahora").value;
+    if (fecha == document.getElementById("hoy").value && inicio <= ahora) {
+        document.getElementById("hora_inicio-error").textContent = "Para hoy tiene que empezar después de las " + ahora + ".";
+        return false;
+    }
+
+    return true;
+}
+
+
 // Mensajes del servidor: PHP deja el texto en un div oculto (aviso-error o aviso-exito)
 // y aquí lo enseñamos en un SweetAlert
 const avisoError = document.getElementById("aviso-error");

@@ -18,6 +18,7 @@ if ($rol_actual == 'admin') {
     $enlaces_menu = [
         'dashboard.php' => 'Panel',
         'reservas.php' => 'Reservas',
+        'admin_llocs.php' => 'Inventario',
         'ocupados.php' => 'Ocupados'
     ];
 } elseif ($rol_actual == 'gerent') {
