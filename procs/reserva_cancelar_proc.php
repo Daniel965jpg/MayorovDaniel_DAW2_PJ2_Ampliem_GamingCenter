@@ -18,11 +18,12 @@ require_once '../includes/funciones.php';
 
 $id_reserva = limpiarDato($_GET['id_reserva']);
 
-// "Aún no ha empezado": un día futuro, o hoy con la hora de inicio por llegar
-$condicion_futura = "(fecha > CURDATE() OR (fecha = CURDATE() AND hora_inicio > CURTIME()))";
-
 try {
-    $stmt = $conexion->prepare("SELECT id_reserva FROM reservas WHERE id_reserva = ? AND " . $condicion_futura);
+    // "Aún no ha empezado": un día futuro, o hoy con la hora de inicio por llegar
+    $sql = "SELECT id_reserva FROM reservas
+            WHERE id_reserva = ?
+              AND (fecha > CURDATE() OR (fecha = CURDATE() AND hora_inicio > CURTIME()))";
+    $stmt = $conexion->prepare($sql);
     $stmt->execute([$id_reserva]);
 
     if (!$stmt->fetch(PDO::FETCH_ASSOC)) {
@@ -32,7 +33,10 @@ try {
     }
 
     // Un solo DELETE (repetimos la condición por si empieza justo entre las dos consultas)
-    $stmt = $conexion->prepare("DELETE FROM reservas WHERE id_reserva = ? AND " . $condicion_futura);
+    $sql = "DELETE FROM reservas
+            WHERE id_reserva = ?
+              AND (fecha > CURDATE() OR (fecha = CURDATE() AND hora_inicio > CURTIME()))";
+    $stmt = $conexion->prepare($sql);
     $stmt->execute([$id_reserva]);
 } catch (PDOException $e) {
     echo "Error al cancelar la reserva: " . $e->getMessage();

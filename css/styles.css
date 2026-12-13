@@ -2084,3 +2084,71 @@ body > .mensaje-aviso {
     margin-right: 6px;
     color: var(--color-pc);
 }
+
+
+/* ===== HISTÓRICO: PESTAÑAS Y REGISTROS HUÉRFANOS ===== */
+
+.pestanas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.pestana {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background-color: var(--bg-tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    color: var(--texto-secundario);
+    text-decoration: none;
+}
+
+.pestana:hover {
+    color: var(--texto);
+}
+
+.pestana-activa {
+    border-color: var(--color-pc);
+    color: var(--color-pc);
+    box-shadow: 0 0 12px rgba(0, 210, 255, 0.2);
+}
+
+.pestana-contador {
+    padding: 1px 8px;
+    background-color: var(--bg-input);
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: bold;
+}
+
+/* Fechas desde / hasta con su texto al lado, dentro de la barra de filtros */
+.filtro-fecha {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--texto-secundario);
+    font-size: 0.8rem;
+}
+
+.panel-historial {
+    margin-bottom: 20px;
+}
+
+/* Usuario o módulo borrado: gris y en cursiva, que se note pero sin llamar la atención */
+.etiqueta-eliminado {
+    padding: 2px 10px;
+    background-color: rgba(139, 148, 158, 0.12);
+    border-radius: 20px;
+    color: var(--texto-secundario);
+    font-size: 0.78rem;
+    font-style: italic;
+}
+
+.etiqueta-pasada {
+    color: var(--texto-secundario);
+    background-color: rgba(139, 148, 158, 0.12);
+}
