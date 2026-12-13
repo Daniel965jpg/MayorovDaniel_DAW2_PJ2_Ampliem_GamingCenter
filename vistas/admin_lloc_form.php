@@ -97,7 +97,8 @@ if ($editando) {
                 <h2><?php echo $titulo; ?></h2>
             </div>
 
-            <form action="<?php echo $accion_form; ?>" method="POST" id="formulario-lloc" class="crud-formulario" novalidate>
+            <form action="<?php echo $accion_form; ?>" method="POST" id="formulario-lloc" class="crud-formulario"
+                  data-pregunta="¿Guardar los cambios?" data-texto="Se actualizará el puesto <?php echo $nombre; ?>." novalidate>
                 <?php if ($editando) { ?>
                     <input type="hidden" name="id_lloc" id="id_lloc" value="<?php echo $id_lloc; ?>">
                 <?php } ?>

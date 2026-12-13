@@ -21,7 +21,6 @@ $nombres_rol = [
     'manteniment' => 'Manteniment'
 ];
 
-// Por defecto, modo crear con los campos vacíos
 $editando = false;
 $editandome = false;
 $id_usuario = '';
@@ -107,7 +106,8 @@ if ($editando) {
             </div>
 
             <!-- novalidate: las comprobaciones las hace script.js (y luego otra vez el proceso) -->
-            <form action="<?php echo $accion_form; ?>" method="POST" id="formulario-usuario" class="crud-formulario" novalidate>
+            <form action="<?php echo $accion_form; ?>" method="POST" id="formulario-usuario" class="crud-formulario"
+                  data-pregunta="¿Guardar los cambios?" data-texto="Se actualizarán los datos de <?php echo $username; ?>." novalidate>
                 <?php if ($editando) { ?>
                     <!-- Con este campo oculto el proceso sabe qué usuario actualizar
                          y script.js sabe que tiene que pedir confirmación -->
@@ -139,7 +139,7 @@ if ($editando) {
                     <?php if ($editandome) { ?>
                         <small class="crud-nota">No puedes quitarte el rol de admin a ti mismo.</small>
                     <?php } ?>
-                    <small id="rol-error" class="aviso-campo-error"></small>
+                    <small id="rol_usuario-error" class="aviso-campo-error"></small>
                 </div>
 
                 <div class="crud-campo">

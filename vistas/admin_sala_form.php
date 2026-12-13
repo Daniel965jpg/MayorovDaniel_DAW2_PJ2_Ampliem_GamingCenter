@@ -15,10 +15,9 @@ $nombres_tipo = [
     'pc' => 'PC',
     'consola' => 'Consola',
     'vip' => 'VIP',
-    'mixta' => 'Mixta (PC y Consolas)'
+    'mixta' => 'Mixta'
 ];
 
-// Modo crear por defecto
 $editando = false;
 $id_sala = '';
 $nombre = '';
@@ -92,7 +91,8 @@ if ($editando) {
                 <h2><?php echo $titulo; ?></h2>
             </div>
 
-            <form action="<?php echo $accion_form; ?>" method="POST" enctype="multipart/form-data" id="formulario-sala-admin" class="crud-formulario" novalidate>
+            <form action="<?php echo $accion_form; ?>" method="POST" enctype="multipart/form-data" id="formulario-sala-admin" class="crud-formulario"
+                  data-pregunta="¿Guardar los cambios?" data-texto="Se actualizará la sala <?php echo $nombre; ?>." novalidate>
                 <?php if ($editando) { ?>
                     <input type="hidden" name="id_sala" id="id_sala" value="<?php echo $id_sala; ?>">
                 <?php } ?>
@@ -123,7 +123,6 @@ if ($editando) {
                 <div class="crud-campo crud-campo-ancho">
                     <label for="imagen_sala">Imagen</label>
                     <?php if ($editando) { ?>
-                        <!-- Imagen actual (o icono si no tiene) -->
                         <?php if (!empty($ruta_imagen)) { ?>
                             <img src="<?php echo htmlspecialchars($ruta_imagen); ?>" alt="Imagen actual de la sala" class="crud-imagen-actual">
                         <?php } else { ?>

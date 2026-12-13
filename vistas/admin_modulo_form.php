@@ -105,7 +105,8 @@ if ($editando) {
                 <?php } ?>
             </div>
 
-            <form action="<?php echo $accion_form; ?>" method="POST" id="formulario-modulo" class="crud-formulario" novalidate>
+            <form action="<?php echo $accion_form; ?>" method="POST" id="formulario-modulo" class="crud-formulario"
+                  data-pregunta="¿Guardar los cambios?" data-texto="Se actualizará el módulo <?php echo $nombre; ?>." novalidate>
                 <?php if ($editando) { ?>
                     <input type="hidden" name="id_modulo" id="id_modulo" value="<?php echo $id_modulo; ?>">
                 <?php } ?>

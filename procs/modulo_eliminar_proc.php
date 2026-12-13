@@ -14,7 +14,6 @@ if (!isset($_GET['id_modulo'])) {
 
 require_once '../bd/conexion.php';
 require_once '../includes/funciones.php';
-// Para saber si el módulo está Ocupat ahora mismo
 require_once '../includes/estado_modulos.php';
 
 $id_modulo = limpiarDato($_GET['id_modulo']);

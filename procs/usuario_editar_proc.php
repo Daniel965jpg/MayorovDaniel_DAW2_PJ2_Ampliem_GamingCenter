@@ -27,7 +27,6 @@ $password = $_POST['password'];
 $volver = '../vistas/admin_usuario_form.php?id=' . $id_usuario;
 $roles_validos = ['admin', 'gamemaster', 'gerent', 'manteniment'];
 
-// Aquí la contraseña no es obligatoria
 if (empty($id_usuario) || empty($username) || empty($nom_real) || empty($cognom_real) || empty($rol)) {
     $_SESSION['error'] = 'Usuario, nombre, apellido y rol son obligatorios.';
     header('Location: ' . $volver);
@@ -60,7 +59,6 @@ if ($id_usuario == $mi_id && $rol != 'admin') {
 }
 
 try {
-    // El usuario a editar tiene que existir
     $stmt = $conexion->prepare("SELECT id_usuario FROM usuarios WHERE id_usuario = ?");
     $stmt->execute([$id_usuario]);
     if (!$stmt->fetch(PDO::FETCH_ASSOC)) {

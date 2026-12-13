@@ -96,7 +96,6 @@ try {
     ?>
 
     <main class="crud-contenido">
-        <!-- Filtros en una sola línea (se suman), igual que en el inventario -->
         <form method="GET" action="admin_salas.php" class="barra-filtros">
             <i class="fa-solid fa-filter"></i>
             <input type="text" name="buscar" placeholder="Nombre de la sala" aria-label="Buscar" value="<?php echo $filtro_buscar; ?>">
@@ -163,6 +162,9 @@ try {
                                                class="boton-eliminar"
                                                data-nombre="<?php echo $sala['nombre']; ?>"
                                                data-modulos="<?php echo $sala['total_modulos']; ?>"
+                                               data-pregunta="¿Eliminar la sala?"
+                                               data-texto="<?php echo $sala['nombre']; ?> se borrará para siempre junto con su imagen."
+                                               data-peligro="si"
                                                onclick="return confirmarEliminarSala(this)"><i class="fa-solid fa-trash"></i> Eliminar</a>
                                         </div>
                                     </td>

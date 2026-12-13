@@ -33,7 +33,6 @@ if ($rol_actual == 'admin') {
 }
 
 try {
-    // Opciones de los desplegables de sala y gamemaster
     $stmt = $conexion->prepare("SELECT id_sala, nombre FROM salas ORDER BY id_sala");
     $stmt->execute();
     $salas = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -88,14 +87,12 @@ $desde_ocupados = true;
     <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body class="pagina-panel">
-    <!-- Vídeo de fondo -->
     <video id="bg-video" class="video-fondo" autoplay loop muted playsinline>
         <source src="../img/video-fondo-gamingcenter.mp4" type="video/mp4">
     </video>
 
     <?php include '../includes/menu.php'; ?>
 
-    <!-- Cabecera: título, desglose y botón de cierre -->
     <header class="cabecera">
         <div>
             <h1 class="cabecera-titulo">Módulos ocupados (<?php echo count($ocupados); ?>)</h1>
@@ -104,14 +101,17 @@ $desde_ocupados = true;
                 <i class="fa-solid fa-calendar-check"></i> <?php echo $total_reservas; ?> por reserva en curso
             </p>
         </div>
-        <!-- Cierre de Local: solo para el admin -->
         <?php if ($es_admin) { ?>
-            <a href="../procs/cierre_local_proc.php" id="boton-cierre" class="boton-cierre"><i class="fa-solid fa-power-off"></i> Cierre de Local</a>
+            <a href="../procs/cierre_local_proc.php" class="boton-cierre"
+               data-pregunta="¿Estás seguro?"
+               data-texto="Se cerrarán todas las ocupaciones abiertas. Las reservas en curso no se tocan."
+               data-peligro="si"
+               onclick="return confirmarEnlace(this)"><i class="fa-solid fa-power-off"></i> Cierre de Local</a>
         <?php } ?>
     </header>
 
     <?php
-    // Dejamos los mensajes en divs ocultos y script.js los enseña en un SweetAlert
+    // Dejamos los mensajes en divs ocultos y script.js los enseña en un toast
     if (isset($_SESSION['error'])) {
         echo "<div id='aviso-error' class='oculto'>" . $_SESSION['error'] . "</div>";
         unset($_SESSION['error']);
@@ -153,7 +153,6 @@ $desde_ocupados = true;
             <p class="mensaje-vacio">No hay módulos ocupados.</p>
         <?php } ?>
 
-        <!-- Tarjetas de los módulos ocupados -->
         <div class="rejilla-modulos">
             <?php foreach ($ocupados as $modulo) { ?>
                 <?php include '../includes/tarjeta_modulo.php'; ?>

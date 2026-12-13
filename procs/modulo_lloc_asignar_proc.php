@@ -21,7 +21,6 @@ require_once '../includes/estado_modulos.php';
 $id_modulo = limpiarDato($_POST['id_modulo']);
 $id_lloc = limpiarDato($_POST['id_lloc']);
 
-// A dónde volvemos al terminar
 if (isset($_POST['volver']) && $_POST['volver'] == 'llocs') {
     $volver = '../vistas/admin_llocs.php';
 } else {

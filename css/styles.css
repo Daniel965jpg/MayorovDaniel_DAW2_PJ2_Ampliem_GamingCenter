@@ -1482,6 +1482,13 @@ body > .mensaje-aviso {
     font-size: 0.85rem;
 }
 
+/* Tiempo que falta o queda de una reserva, debajo de su etiqueta de estado */
+.tiempo-reserva {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.75rem;
+}
+
 /* Botones: nuevo (cian relleno, el principal), editar (borde cian), eliminar (borde rojo) */
 .boton-nuevo,
 .boton-editar,

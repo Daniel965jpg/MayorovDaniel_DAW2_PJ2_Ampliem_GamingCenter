@@ -4,7 +4,6 @@
 
 session_start();
 
-// Solo el admin. control_rol.php mira el rol en la BD, no en la sesión
 $roles_permitidos = ['admin'];
 require_once '../includes/control_rol.php';
 

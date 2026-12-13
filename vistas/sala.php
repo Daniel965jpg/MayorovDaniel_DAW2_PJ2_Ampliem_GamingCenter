@@ -22,7 +22,6 @@ $mi_id = $_SESSION['usuario'];
 $tipo = limpiarDato($_GET['tipo']);
 
 try {
-    // Salas de esta zona para el desplegable
     $sql = "SELECT id_sala, nombre, tipo, imagen FROM salas WHERE tipo = ? ORDER BY id_sala";
     $stmt = $conexion->prepare($sql);
     $stmt->execute([$tipo]);
@@ -50,7 +49,6 @@ if (isset($_GET['id_sala'])) {
     }
 }
 
-// Nos quedamos con los módulos de la sala elegida
 $modulos_de_sala = [];
 foreach ($modulos_estado as $modulo) {
     if ($modulo['id_sala'] == $sala_activa['id_sala']) {
@@ -61,7 +59,6 @@ foreach ($modulos_estado as $modulo) {
 $conteo = contarEstados($modulos_de_sala);
 $ruta_imagen = imagenSala($sala_activa['imagen']);
 
-// Texto e icono de la zona para la cabecera
 $zonas_sala = [
     'pc' => ['texto' => 'PC STANDARD', 'icono' => 'fa-computer'],
     'consola' => ['texto' => 'CONSOLA', 'icono' => 'fa-gamepad'],
@@ -70,7 +67,6 @@ $zonas_sala = [
 ];
 $zona_sala = $zonas_sala[$sala_activa['tipo']];
 
-// Esta vista no es la de ocupados (lo mira tarjeta_modulo.php)
 $desde_ocupados = false;
 ?>
 <!DOCTYPE html>
@@ -85,7 +81,6 @@ $desde_ocupados = false;
     <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body class="pagina-panel pagina-sala">
-    <!-- Vídeo de fondo -->
     <video id="bg-video" class="video-fondo" autoplay loop muted playsinline>
         <source src="../img/video-fondo-gamingcenter.mp4" type="video/mp4">
     </video>
@@ -93,7 +88,7 @@ $desde_ocupados = false;
     <?php include '../includes/menu.php'; ?>
 
     <?php
-    // Dejamos los mensajes en divs ocultos y script.js los enseña en un SweetAlert
+    // Dejamos los mensajes en divs ocultos y script.js los enseña en un toast
     if (isset($_SESSION['error'])) {
         echo "<div id='aviso-error' class='oculto'>" . $_SESSION['error'] . "</div>";
         unset($_SESSION['error']);

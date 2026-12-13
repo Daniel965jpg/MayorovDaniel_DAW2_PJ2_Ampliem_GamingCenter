@@ -4,16 +4,14 @@
 
 session_start();
 
-// Solo puede cerrar el local el admin. Esconder el botón no basta (cualquiera podría
-// escribir esta URL a mano), así que control_rol.php mira su rol en la BD
+// Esconder el botón no basta: la URL se puede escribir a mano, por eso se comprueba el rol
 $roles_permitidos = ['admin'];
 require_once '../includes/control_rol.php';
 
 require_once '../bd/conexion.php';
 
-// Ahora el estado ya no se guarda en el módulo, así que basta un único UPDATE
-// (por eso no usamos transacción). Las reservas en curso no se tocan: acaban solas
-// al terminar su franja.
+// El estado no se guarda en el módulo, así que basta un UPDATE (sin transacción).
+// Las reservas en curso no se tocan: acaban solas al terminar su franja
 try {
     $stmt = $conexion->prepare("UPDATE ocupaciones SET fecha_fin = NOW() WHERE fecha_fin IS NULL");
     $stmt->execute();

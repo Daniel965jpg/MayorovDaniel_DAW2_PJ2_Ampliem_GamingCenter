@@ -4,7 +4,6 @@
 
 session_start();
 
-// Si alguien entra sin pasar por el formulario, lo devolvemos al login
 if (!isset($_POST['usuario']) || !isset($_POST['contrasena'])) {
     header('Location: ../vistas/login.php');
     exit();
@@ -33,9 +32,8 @@ if (!preg_match('/^[a-zA-Z0-9_]+$/', $nombre_usuario)) {
     exit();
 }
 
-// Buscamos al usuario y nos traemos su id, el hash de la contraseña, el nombre y el rol
 try {
-    $sql = "SELECT id_usuario, password, nom_real, rol FROM usuarios WHERE username = ?";
+    $sql = "SELECT id_usuario, password, rol FROM usuarios WHERE username = ?";
     $stmt = $conexion->prepare($sql);
     $stmt->execute([$nombre_usuario]);
 } catch (PDOException $e) {
@@ -51,10 +49,8 @@ if ($stmt->rowCount() === 1) {
         // ya no le sirve (el true borra la sesión vieja)
         session_regenerate_id(true);
 
-        // Guardamos el id, y el nombre y el rol para las cabeceras
+        // En la sesión solo va el id: el rol y el nombre los lee control_rol.php de la BD
         $_SESSION['usuario'] = $usuario['id_usuario'];
-        $_SESSION['nom_real'] = $usuario['nom_real'];
-        $_SESSION['rol'] = $usuario['rol'];
 
         // Mantenimiento entra directo a su pantalla; el resto, al panel
         if ($usuario['rol'] == 'manteniment') {

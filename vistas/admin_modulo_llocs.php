@@ -113,7 +113,6 @@ $nombres_dispositivo = [
     ?>
 
     <main class="crud-contenido">
-        <!-- Resumen del módulo -->
         <div class="modulo-resumen">
             <strong><?php echo $modulo['nombre']; ?></strong>
             <span><?php echo $modulo['sala']; ?></span>
@@ -127,7 +126,6 @@ $nombres_dispositivo = [
         <?php } ?>
 
         <div class="puestos-columnas">
-            <!-- Puestos del módulo -->
             <section class="crud-panel">
                 <div class="crud-panel-cabecera">
                     <h2>En el módulo</h2>
@@ -160,7 +158,6 @@ $nombres_dispositivo = [
                 <?php } ?>
             </section>
 
-            <!-- Puestos libres del almacén -->
             <section class="crud-panel">
                 <div class="crud-panel-cabecera">
                     <h2>Disponibles en el almacén</h2>

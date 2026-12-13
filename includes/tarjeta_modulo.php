@@ -45,9 +45,9 @@ $imagenes_dispositivo = ['pc' => 'ordenador-estandar.png', 'mando' => 'consola-s
     <?php if ($modulo['origen'] == 'directa') { ?>
         <p class="modulo-info"><i class="fa-solid fa-user-clock"></i> Ocupación directa desde las <?php echo $modulo['desde']; ?><br><span class="modulo-responsable"><?php echo $modulo['responsable']; ?></span></p>
     <?php } elseif ($modulo['origen'] == 'reserva') { ?>
-        <p class="modulo-info"><i class="fa-solid fa-calendar-check"></i> Reserva en curso <?php echo $modulo['franja']; ?><br><span class="modulo-responsable"><?php echo $modulo['responsable']; ?></span></p>
+        <p class="modulo-info"><i class="fa-solid fa-calendar-check"></i> Reserva en curso <?php echo $modulo['franja']; ?> <small class="texto-secundario">· <?php echo $modulo['tiempo']; ?></small><br><span class="modulo-responsable"><?php echo $modulo['responsable']; ?></span></p>
     <?php } elseif ($modulo['estado'] == 'reservat') { ?>
-        <p class="modulo-info"><i class="fa-solid fa-clock"></i> Reservado hoy <?php echo $modulo['franja']; ?><br><span class="modulo-responsable"><?php echo $modulo['responsable']; ?></span></p>
+        <p class="modulo-info"><i class="fa-solid fa-clock"></i> Reservado hoy <?php echo $modulo['franja']; ?> <small class="texto-secundario">· <?php echo $modulo['tiempo']; ?></small><br><span class="modulo-responsable"><?php echo $modulo['responsable']; ?></span></p>
     <?php } ?>
 
     <!-- Puestos asignados: solo informativos, para gestionarlos está el botón de abajo -->
@@ -98,9 +98,9 @@ $imagenes_dispositivo = ['pc' => 'ordenador-estandar.png', 'mando' => 'consola-s
                     <a href="<?php echo $enlace_base; ?>&accion=ocupar<?php echo $parametro_desde; ?>"
                        class="boton-modulo boton-ocupar"
                        data-tipo="<?php echo $modulo['tipo_sala']; ?>"
-                       data-aviso="Este módulo está reservado hoy de <?php echo str_replace('–', ' a ', $modulo['franja']); ?> (<?php echo $modulo['responsable']; ?>)."
-                       title="Ocupar <?php echo $modulo['nombre']; ?>"
-                       onclick="return confirmarCambio(this)"><i class="fa-solid fa-play"></i> Ocupar</a>
+                       data-pregunta="¿Ocupar <?php echo $modulo['nombre']; ?>?"
+                       data-texto="Este módulo está reservado hoy de <?php echo str_replace('–', ' a ', $modulo['franja']); ?> (<?php echo $modulo['responsable']; ?>). ¿Lo ocupas igualmente?"
+                       onclick="return confirmarEnlace(this)"><i class="fa-solid fa-play"></i> Ocupar</a>
                 <?php } else { ?>
                     <a href="<?php echo $enlace_base; ?>&accion=ocupar<?php echo $parametro_desde; ?>" class="boton-modulo boton-ocupar"><i class="fa-solid fa-play"></i> Ocupar</a>
                 <?php } ?>

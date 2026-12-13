@@ -79,7 +79,7 @@ try {
     </header>
 
     <?php
-    // Los mensajes de los procesos los enseña script.js en un SweetAlert
+    // Los mensajes de los procesos los enseña script.js en un toast
     if (isset($_SESSION['error'])) {
         echo "<div id='aviso-error' class='oculto'>" . $_SESSION['error'] . "</div>";
         unset($_SESSION['error']);
@@ -91,7 +91,6 @@ try {
     ?>
 
     <main class="crud-contenido">
-        <!-- Filtros sumativos: se pueden usar los dos a la vez -->
         <form method="GET" action="admin_usuarios.php" class="barra-filtros">
             <i class="fa-solid fa-filter"></i>
             <input type="text" name="buscar" placeholder="Usuario, nombre o apellido" aria-label="Buscar" value="<?php echo $filtro_buscar; ?>">
@@ -148,8 +147,10 @@ try {
                                             <?php } else { ?>
                                                 <a href="../procs/usuario_eliminar_proc.php?id_usuario=<?php echo $usuario['id_usuario']; ?>"
                                                    class="boton-eliminar"
-                                                   data-nombre="<?php echo $usuario['username']; ?>"
-                                                   onclick="return confirmarEliminarUsuario(this)"><i class="fa-solid fa-trash"></i> Eliminar</a>
+                                                   data-pregunta="¿Eliminar a <?php echo $usuario['username']; ?>?"
+                                                   data-texto="Se borrará para siempre junto con sus reservas futuras. Su histórico se conserva sin nombre."
+                                                   data-peligro="si"
+                                                   onclick="return confirmarEnlace(this)"><i class="fa-solid fa-trash"></i> Eliminar</a>
                                             <?php } ?>
                                         </div>
                                     </td>

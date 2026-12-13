@@ -11,7 +11,6 @@ require_once '../includes/control_rol.php';
 
 require_once '../bd/conexion.php';
 require_once '../includes/funciones.php';
-// Para saber si el módulo de cada puesto está Ocupat ahora mismo
 require_once '../includes/estado_modulos.php';
 
 $nombres_dispositivo = [

@@ -86,8 +86,7 @@ INSERT INTO usuarios (username, password, nom_real, cognom_real, rol) VALUES
 ('marc',  '$2y$10$GEMxzSEDQlhZwZY0S0sCZuLrD7/5cGiLNyj.FwRLf.7lKe06HoScO', 'Marc', 'Soler', 'manteniment');
 
 
--- ===== SALAS (ids 1 a 10) con el nombre de su imagen en uploads/salas/ =====
--- La sala 10 es mixta (PC y consolas juntos) y todavía no tiene módulos
+-- ===== SALAS (ids 1 a 9) con el nombre de su imagen en uploads/salas/ =====
 INSERT INTO salas (nombre, tipo, imagen) VALUES
 ('SALA 1: PC STANDARD', 'pc', 'sala1-pc-standard.jpg'),
 ('SALA 2: PC STANDARD', 'pc', 'sala2-pc-standard.jpg'),
@@ -97,8 +96,7 @@ INSERT INTO salas (nombre, tipo, imagen) VALUES
 ('SALA 6: VR', 'consola', 'sala6-vr.jpg'),
 ('SALA 7: SIMULADORES', 'consola', 'sala7-simuladores.jpg'),
 ('SALA 8: SALA VIP', 'vip', 'sala8-vip.jpg'),
-('SALA 9: SALA VIP', 'vip', 'sala9-vip.jpg'),
-('SALA 10: PC Y CONSOLAS', 'mixta', 'sala10-mixta.jpg');
+('SALA 9: SALA VIP', 'vip', 'sala9-vip.jpg');
 
 
 -- ===== MÓDULOS (ids 1 a 41) =====

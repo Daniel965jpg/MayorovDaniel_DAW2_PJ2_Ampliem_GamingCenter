@@ -43,7 +43,7 @@ Las contraseñas están guardadas con `password_hash` y al entrar se comprueban 
 
 Al importar el SQL hay:
 
-- **10 salas**: 4 de PC Standard, 3 de consolas y simuladores, 2 VIP y 1 mixta (PC y consolas juntos, todavía sin módulos).
+- **9 salas**: 4 de PC Standard, 3 de consolas y simuladores y 2 VIP. El tipo `mixta` (PC y consolas en la misma sala) existe, pero no hay ninguna creada de inicio: se puede crear desde *Salas → Nueva sala*.
 - **41 módulos** (Solo, Dúo, Squad y Party) repartidos por las salas.
 - **Unos 100 puestos** en el inventario: la mayoría montados en módulos, algunos en el almacén y alguno averiado para probar mantenimiento.
 - **Reservas** de hoy y de otros días, para que se vean los estados `Reservado` y `Ocupado` por reserva.

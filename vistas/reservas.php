@@ -174,7 +174,6 @@ try {
         </section>
         <?php } ?>
 
-        <!-- Reservas en curso y futuras -->
         <form method="GET" action="reservas.php" class="barra-filtros">
             <i class="fa-solid fa-filter"></i>
             <select name="id_sala" aria-label="Sala">
@@ -232,6 +231,7 @@ try {
                                         <?php } else { ?>
                                             <span class="etiqueta-estado etiqueta-reservat">Pendiente</span>
                                         <?php } ?>
+                                        <small class="texto-secundario tiempo-reserva"><?php echo tiempoRestanteReserva($reserva['fecha'], $reserva['inicio'], $reserva['fin']); ?></small>
                                     </td>
                                     <td>
                                         <?php if ($reserva['en_curso'] == 1) { ?>

@@ -10,7 +10,6 @@ require_once '../includes/control_rol.php';
 
 require_once '../bd/conexion.php';
 require_once '../includes/funciones.php';
-// Deja en $modulos_estado cada módulo con su sala, sus llocs y su estado calculado
 require_once '../includes/estado_modulos.php';
 
 $nombres_tipo = [
@@ -86,7 +85,6 @@ foreach ($modulos_estado as $modulo) {
     ?>
 
     <main class="crud-contenido">
-        <!-- Filtros en una sola línea -->
         <form method="GET" action="admin_modulos.php" class="barra-filtros">
             <i class="fa-solid fa-filter"></i>
             <select name="id_sala" aria-label="Sala">

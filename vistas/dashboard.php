@@ -5,7 +5,7 @@
 
 session_start();
 
-// El panel lo ven los 4 roles; control_rol.php comprueba la sesión y el rol en la BD
+// El panel lo ven los 4 roles
 $roles_permitidos = ['admin', 'gamemaster', 'gerent', 'manteniment'];
 require_once '../includes/control_rol.php';
 
@@ -21,7 +21,7 @@ if ($rol_actual == 'admin' || $rol_actual == 'gamemaster') {
 }
 
 try {
-    $stmt = $conexion->prepare("SELECT id_sala, nombre, tipo, imagen FROM salas ORDER BY id_sala");
+    $stmt = $conexion->prepare("SELECT id_sala, nombre, tipo FROM salas ORDER BY id_sala");
     $stmt->execute();
     $lista_salas = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
@@ -37,7 +37,7 @@ foreach ($modulos_estado as $modulo) {
     $modulos_zona[$modulo['tipo_sala']][] = $modulo;
 }
 
-// Cada sala con sus módulos y contadores, repartida por zona (la imagen se ve en sala.php, no aquí)
+// Cada sala con sus módulos y contadores, repartida por zona
 $salas_zona = ['pc' => [], 'consola' => [], 'vip' => [], 'mixta' => []];
 foreach ($lista_salas as $sala) {
     if (isset($modulos_sala[$sala['id_sala']])) {
@@ -85,7 +85,6 @@ $conteo_total = contarEstados($modulos_estado);
     <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body class="pagina-panel">
-    <!-- Vídeo de fondo -->
     <video id="bg-video" class="video-fondo" autoplay loop muted playsinline>
         <source src="../img/video-fondo-gamingcenter.mp4" type="video/mp4">
     </video>
@@ -107,7 +106,6 @@ $conteo_total = contarEstados($modulos_estado);
     </header>
 
     <?php
-    // Avisos que dejan los procesos (por ejemplo un acceso denegado)
     if (isset($_SESSION['error'])) {
         echo "<div class='mensaje-aviso mensaje-aviso-error'>" . $_SESSION['error'] . "</div>";
         unset($_SESSION['error']);
@@ -128,7 +126,6 @@ $conteo_total = contarEstados($modulos_estado);
                         </div>
                     </div>
 
-                    <!-- Resumen de la zona en una línea -->
                     <p class="zona-totales">
                         <span class="texto-lliure"><?php echo $conteo_zona['lliure']; ?> Lliure</span>
                         <span class="zona-punto">·</span>
@@ -149,7 +146,6 @@ $conteo_total = contarEstados($modulos_estado);
                                 }
                                 ?>
                                 <a <?php echo $atributo_enlace; ?> class="fila-sala">
-                                    <!-- Arriba el nombre completo y la flecha -->
                                     <span class="fila-cabecera">
                                         <span class="nombre-sala"><?php echo $sala['nombre']; ?></span>
                                         <?php if ($puede_entrar) { ?>
@@ -172,7 +168,6 @@ $conteo_total = contarEstados($modulos_estado);
                 </section>
             <?php } ?>
 
-            <!-- Cuarta tarjeta según el rol -->
             <a href="<?php echo $accion['enlace']; ?>" class="tarjeta-zona tarjeta-accion">
                 <i class="fa-solid <?php echo $accion['icono']; ?> icono-dashboard"></i>
                 <h2><?php echo $accion['titulo']; ?></h2>

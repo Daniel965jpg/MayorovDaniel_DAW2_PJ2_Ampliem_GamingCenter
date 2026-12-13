@@ -38,7 +38,6 @@ if ($rol_actual == 'admin') {
 $pagina_actual = basename($_SERVER['PHP_SELF']);
 ?>
 <nav class="menu">
-    <!-- Logo y nombre del local a la izquierda -->
     <a href="dashboard.php" class="menu-marca">
         <img src="../img/logo-hidden-mini.png" alt="Hidden Arena">
         <span class="menu-marca-texto">Hidden<strong>Arena</strong></span>
@@ -52,7 +51,6 @@ $pagina_actual = basename($_SERVER['PHP_SELF']);
     </label>
 
     <div class="menu-desplegable">
-    <!-- Enlaces del rol en el centro -->
     <ul class="menu-lista">
         <?php foreach ($enlaces_menu as $pagina_menu => $texto_menu) { ?>
             <li>
@@ -65,7 +63,6 @@ $pagina_actual = basename($_SERVER['PHP_SELF']);
         <?php } ?>
     </ul>
 
-    <!-- Usuario y cierre de sesión a la derecha -->
     <div class="menu-derecha">
         <!-- nom_real ya se guarda pasado por limpiarDato: se pinta tal cual para no escaparlo dos veces -->
         <span class="menu-usuario">

@@ -21,12 +21,10 @@ if (isset($_SESSION['usuario'])) {
     <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body class="pagina-login">
-    <!-- Vídeo de fondo -->
     <video id="bg-video" class="video-fondo" autoplay loop muted playsinline>
         <source src="../img/video-fondo-gamingcenter.mp4" type="video/mp4">
     </video>
 
-    <!-- Caja del login: logo, mensaje de error y formulario -->
     <main class="login-panel">
         <div class="login-cabecera">
             <span class="login-estado">● Sistema en línea</span>
@@ -35,14 +33,12 @@ if (isset($_SESSION['usuario'])) {
         </div>
 
         <?php
-        // Si el proceso nos ha dejado un error, lo enseñamos una vez y lo borramos
         if (isset($_SESSION['error'])) {
             echo "<div class='mensaje-aviso mensaje-aviso-error'>" . $_SESSION['error'] . "</div>";
             unset($_SESSION['error']);
         }
         ?>
 
-        <!-- Formulario: script.js comprueba los campos antes de enviarlo -->
         <form class="login-formulario" action="../procs/login_proc.php" method="POST" id="formulario-login" novalidate>
             <div class="campo">
                 <label for="usuario">Usuario</label>
@@ -59,7 +55,6 @@ if (isset($_SESSION['usuario'])) {
             <button type="submit" class="boton-login">Iniciar sesión</button>
         </form>
 
-        <!-- Pie decorativo con los colores de las salas -->
         <div class="login-pie">
             <span class="punto punto-pc"></span>
             <span class="punto punto-consola"></span>

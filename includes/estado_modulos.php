@@ -10,6 +10,7 @@
 // En vez de preguntar por cada módulo, hacemos 4 SELECT para todo el local y unimos los datos aquí.
 
 require_once '../bd/conexion.php';
+require_once '../includes/funciones.php';
 
 try {
     // 1. Todos los módulos con los datos de su sala
@@ -59,7 +60,6 @@ try {
     die();
 }
 
-// Cómo escribimos en pantalla los tipos y los estados
 $est_tipos = ['solo' => 'SOLO', 'duo' => 'DÚO', 'squad' => 'SQUAD', 'party' => 'PARTY'];
 $est_textos = ['lliure' => 'Lliure', 'ocupat' => 'Ocupat', 'reservat' => 'Reservat'];
 
@@ -73,6 +73,7 @@ foreach ($est_modulos as $est_fila) {
     $est_fila['responsable'] = '';
     $est_fila['desde'] = '';           // hora en que empezó la ocupación directa
     $est_fila['franja'] = '';          // franja de la reserva (ej: 22:00–23:00)
+    $est_fila['tiempo'] = '';          // lo que queda o falta de esa reserva (ej: En 30 min)
     $est_fila['llocs'] = [];
     $est_fila['operativos'] = 0;
     $modulos_estado[$est_fila['id_modulo']] = $est_fila;
@@ -91,15 +92,10 @@ foreach ($est_llocs as $est_lloc) {
 foreach ($est_ocupaciones as $est_ocup) {
     $est_id = $est_ocup['id_modulo'];
     if ($modulos_estado[$est_id]['estado'] == 'lliure') {
-        if ($est_ocup['nom_real'] == null) {
-            $est_nombre = 'Usuario eliminado';
-        } else {
-            $est_nombre = $est_ocup['nom_real'] . ' ' . $est_ocup['cognom_real'];
-        }
         $modulos_estado[$est_id]['estado'] = 'ocupat';
         $modulos_estado[$est_id]['origen'] = 'directa';
         $modulos_estado[$est_id]['responsable_id'] = $est_ocup['id_usuario'];
-        $modulos_estado[$est_id]['responsable'] = $est_nombre;
+        $modulos_estado[$est_id]['responsable'] = nombreResponsable($est_ocup['nom_real'], $est_ocup['cognom_real']);
         $modulos_estado[$est_id]['desde'] = $est_ocup['desde'];
     }
 }
@@ -110,11 +106,6 @@ foreach ($est_ocupaciones as $est_ocup) {
 foreach ($est_reservas as $est_res) {
     $est_id = $est_res['id_modulo'];
     if ($modulos_estado[$est_id]['estado'] == 'lliure') {
-        if ($est_res['nom_real'] == null) {
-            $est_nombre = 'Usuario eliminado';
-        } else {
-            $est_nombre = $est_res['nom_real'] . ' ' . $est_res['cognom_real'];
-        }
         if ($est_res['en_curso'] == 1) {
             $modulos_estado[$est_id]['estado'] = 'ocupat';
             $modulos_estado[$est_id]['origen'] = 'reserva';
@@ -122,12 +113,12 @@ foreach ($est_reservas as $est_res) {
             $modulos_estado[$est_id]['estado'] = 'reservat';
         }
         $modulos_estado[$est_id]['responsable_id'] = $est_res['id_usuario'];
-        $modulos_estado[$est_id]['responsable'] = $est_nombre;
+        $modulos_estado[$est_id]['responsable'] = nombreResponsable($est_res['nom_real'], $est_res['cognom_real']);
         $modulos_estado[$est_id]['franja'] = $est_res['inicio'] . '–' . $est_res['fin'];
+        $modulos_estado[$est_id]['tiempo'] = tiempoRestanteReserva(date('Y-m-d'), $est_res['inicio'], $est_res['fin']);
     }
 }
 
-// Texto del estado para las etiquetas
 foreach ($modulos_estado as $est_id => $est_fila) {
     $modulos_estado[$est_id]['estado_texto'] = $est_textos[$est_fila['estado']];
 }
