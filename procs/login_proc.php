@@ -25,9 +25,10 @@ if (camposVacios($nombre_usuario, $contrasena)) {
     exit();
 }
 
-// Nuestros usuarios solo llevan letras y números
-if (!preg_match('/^[a-zA-Z0-9]+$/', $nombre_usuario)) {
-    $_SESSION['error'] = 'El usuario solo puede tener letras y números.';
+// Mismo patrón que en el CRUD de usuarios (letras, números y guion bajo):
+// si aquí fuera más estricto, un usuario creado como "game_master" no podría entrar
+if (!preg_match('/^[a-zA-Z0-9_]+$/', $nombre_usuario)) {
+    $_SESSION['error'] = 'El usuario solo puede tener letras, números y guion bajo.';
     header('Location: ../vistas/login.php');
     exit();
 }

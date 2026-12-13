@@ -80,7 +80,7 @@ if ($editando) {
     <?php include '../includes/menu.php'; ?>
 
     <header class="cabecera">
-        <a href="admin_llocs.php" class="boton-volver">&lt; Volver al inventario</a>
+        <a href="admin_llocs.php" class="boton-volver"><i class="fa-solid fa-chevron-left"></i> Volver al inventario</a>
         <h1 class="cabecera-titulo"><?php echo $titulo; ?></h1>
     </header>
 

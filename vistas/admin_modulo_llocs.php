@@ -39,10 +39,10 @@ if ($modulo['estado'] == 'ocupat') {
 // El admin vuelve a su listado de módulos; el gamemaster, a la sala del módulo
 if ($rol_actual == 'admin') {
     $enlace_volver = 'admin_modulos.php';
-    $texto_volver = '< Volver a módulos';
+    $texto_volver = 'Volver a módulos';
 } else {
     $enlace_volver = 'sala.php?tipo=' . $modulo['tipo_sala'] . '&id_sala=' . $modulo['id_sala'];
-    $texto_volver = '< Volver a la sala';
+    $texto_volver = 'Volver a la sala';
 }
 
 try {
@@ -97,7 +97,7 @@ $nombres_dispositivo = [
     <?php include '../includes/menu.php'; ?>
 
     <header class="cabecera">
-        <a href="<?php echo $enlace_volver; ?>" class="boton-volver"><?php echo htmlspecialchars($texto_volver); ?></a>
+        <a href="<?php echo $enlace_volver; ?>" class="boton-volver"><i class="fa-solid fa-chevron-left"></i> <?php echo $texto_volver; ?></a>
         <h1 class="cabecera-titulo">Gestionar puestos</h1>
     </header>
 

@@ -12,6 +12,7 @@ if ($rol_actual == 'admin') {
         'admin_modulos.php' => 'Módulos',
         'admin_llocs.php' => 'Inventario',
         'ocupados.php' => 'Ocupados',
+        'reservas.php' => 'Reservas',
         'historico.php' => 'Histórico'
     ];
 } elseif ($rol_actual == 'gamemaster') {
@@ -60,7 +61,8 @@ $pagina_actual = basename($_SERVER['PHP_SELF']);
 
     <!-- Usuario y cierre de sesión a la derecha -->
     <div class="menu-derecha">
-        <span class="menu-usuario"><i class="fa-solid fa-user"></i> <?php echo htmlspecialchars($nombre_actual); ?> (<?php echo htmlspecialchars($rol_actual); ?>)</span>
+        <!-- nom_real ya se guarda pasado por limpiarDato: se pinta tal cual para no escaparlo dos veces -->
+        <span class="menu-usuario"><i class="fa-solid fa-user"></i> <?php echo $nombre_actual; ?> (<?php echo $rol_actual; ?>)</span>
         <a href="../procs/logout.php" class="menu-enlace menu-salir">Cerrar sesión</a>
     </div>
     </div>

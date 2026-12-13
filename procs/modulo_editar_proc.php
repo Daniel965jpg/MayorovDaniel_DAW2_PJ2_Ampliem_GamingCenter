@@ -57,10 +57,28 @@ try {
         exit();
     }
 
-    $stmt = $conexion->prepare("SELECT id_sala FROM salas WHERE id_sala = ?");
+    $stmt = $conexion->prepare("SELECT tipo FROM salas WHERE id_sala = ?");
     $stmt->execute([$id_sala]);
-    if (!$stmt->fetch(PDO::FETCH_ASSOC)) {
+    $sala = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$sala) {
         $_SESSION['error'] = 'La sala elegida no existe.';
+        header('Location: ' . $volver);
+        exit();
+    }
+
+    // Si lo movemos de sala, sus puestos tienen que encajar en la nueva:
+    // un módulo con PCs no puede acabar en una sala de consolas (ni al revés)
+    if ($sala['tipo'] == 'consola') {
+        $sql = "SELECT COUNT(*) AS total FROM llocs WHERE id_modulo = ? AND tipo_dispositivo = 'pc'";
+    } else {
+        $sql = "SELECT COUNT(*) AS total FROM llocs WHERE id_modulo = ? AND tipo_dispositivo != 'pc'";
+    }
+    $stmt = $conexion->prepare($sql);
+    $stmt->execute([$id_modulo]);
+    $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($fila['total'] > 0) {
+        $_SESSION['error'] = 'Este módulo tiene ' . $fila['total'] . ' puestos que no encajan en esa sala. Quítalos al almacén antes de moverlo.';
         header('Location: ' . $volver);
         exit();
     }

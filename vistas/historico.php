@@ -171,7 +171,7 @@ foreach ($lista_modulos as $fila) {
     <?php include '../includes/menu.php'; ?>
 
     <header class="cabecera">
-        <a href="dashboard.php" class="boton-volver">&lt; Volver al panel</a>
+        <a href="dashboard.php" class="boton-volver"><i class="fa-solid fa-chevron-left"></i> Volver al panel</a>
         <h1 class="cabecera-titulo">Histórico</h1>
     </header>
 

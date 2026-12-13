@@ -49,11 +49,11 @@ foreach ($lista_salas as $sala) {
     $salas_zona[$sala['tipo']][] = $sala;
 }
 
-// Las tres zonas del local: título, icono, descripción y clase de color
+// Las tres zonas del local: título, icono y descripción (el color lo pone la clase tarjeta-pc, -consola o -vip)
 $zonas = [
-    'pc' => ['titulo' => 'PC Standard', 'icono' => 'fa-computer', 'color' => 'pc-neon', 'descripcion' => 'Ordenadores para jugar solo, en dúo o en squad'],
-    'consola' => ['titulo' => 'Consolas y Simuladores', 'icono' => 'fa-gamepad', 'color' => 'consola-neon', 'descripcion' => 'PS5, simuladores y VR'],
-    'vip' => ['titulo' => 'Salas VIP', 'icono' => 'fa-crown', 'color' => 'vip-neon', 'descripcion' => 'Equipos Pro para grupos']
+    'pc' => ['titulo' => 'PC Standard', 'icono' => 'fa-computer', 'descripcion' => 'Ordenadores para jugar solo, en dúo o en squad'],
+    'consola' => ['titulo' => 'Consolas y Simuladores', 'icono' => 'fa-gamepad', 'descripcion' => 'PS5, simuladores y VR'],
+    'vip' => ['titulo' => 'Salas VIP', 'icono' => 'fa-crown', 'descripcion' => 'Equipos Pro para grupos']
 ];
 
 // La cuarta tarjeta cambia según el rol: a dónde lleva y qué texto enseña
@@ -86,6 +86,17 @@ $conteo_total = contarEstados($modulos_estado);
 
     <?php include '../includes/menu.php'; ?>
 
+    <!-- Cabecera igual que en el resto de pantallas: título y resumen de todo el local -->
+    <header class="cabecera">
+        <h1 class="cabecera-titulo">Panel de control</h1>
+        <p class="resumen-texto">
+            <strong><?php echo $conteo_total['total']; ?> módulos</strong>
+            <span class="etiqueta-estado etiqueta-lliure"><?php echo $conteo_total['lliure']; ?> Lliure</span>
+            <span class="etiqueta-estado etiqueta-ocupat"><?php echo $conteo_total['ocupat']; ?> Ocupat</span>
+            <span class="etiqueta-estado etiqueta-reservat"><?php echo $conteo_total['reservat']; ?> Reservat</span>
+        </p>
+    </header>
+
     <?php
     // Avisos que dejan los procesos (por ejemplo un acceso denegado)
     if (isset($_SESSION['error'])) {
@@ -95,26 +106,17 @@ $conteo_total = contarEstados($modulos_estado);
     ?>
 
     <main class="panel-contenido">
-        <!-- Resumen de todo el local -->
-        <section class="resumen-local">
-            <h1 class="panel-titulo">Panel de Control</h1>
-            <p class="resumen-texto">
-                <strong><?php echo $conteo_total['total']; ?> Módulos</strong> ·
-                <span class="contador-lliure"><?php echo $conteo_total['lliure']; ?> Lliure</span> ·
-                <span class="contador-ocupat"><?php echo $conteo_total['ocupat']; ?> Ocupat</span> ·
-                <span class="contador-reservat"><?php echo $conteo_total['reservat']; ?> Reservat</span>
-            </p>
-        </section>
-
         <!-- Las 4 tarjetas: 3 zonas con la lista de sus salas y la acción de cada rol -->
         <div class="zonas">
             <?php foreach ($zonas as $tipo_zona => $zona) { ?>
                 <?php $conteo_zona = contarEstados($modulos_zona[$tipo_zona]); ?>
                 <section class="tarjeta-zona tarjeta-<?php echo $tipo_zona; ?>">
                     <div class="zona-cabecera">
-                        <i class="fa-solid <?php echo $zona['icono']; ?> icono-dashboard <?php echo $zona['color']; ?>"></i>
-                        <h2><?php echo $zona['titulo']; ?></h2>
-                        <p class="zona-descripcion"><?php echo $zona['descripcion']; ?></p>
+                        <i class="fa-solid <?php echo $zona['icono']; ?> icono-dashboard"></i>
+                        <div>
+                            <h2><?php echo $zona['titulo']; ?></h2>
+                            <p class="zona-descripcion"><?php echo $zona['descripcion']; ?></p>
+                        </div>
                     </div>
 
                     <div class="zona-totales">
@@ -136,13 +138,13 @@ $conteo_total = contarEstados($modulos_estado);
                                 ?>
                                 <a <?php echo $atributo_enlace; ?> class="fila-sala">
                                     <span class="fila-cabecera">
-                                        <span class="nombre-sala"><?php echo htmlspecialchars($sala['nombre']); ?></span>
+                                        <span class="nombre-sala"><?php echo $sala['nombre']; ?></span>
                                         <?php if ($puede_entrar) { ?>
                                             <i class="fa-solid fa-chevron-right"></i>
                                         <?php } ?>
                                     </span>
                                     <span class="contadores-sala">
-                                        <span class="contador-lliure"><?php echo $sala['conteo']['lliure']; ?> Lliure</span> <span class="contador-separador">·</span> <span class="contador-ocupat"><?php echo $sala['conteo']['ocupat']; ?> Ocupat</span> <span class="contador-separador">·</span> <span class="contador-reservat"><?php echo $sala['conteo']['reservat']; ?> Reservat</span>
+                                        <span class="contador-lliure" title="Lliure"><?php echo $sala['conteo']['lliure']; ?></span> <span class="contador-separador">/</span> <span class="contador-ocupat" title="Ocupat"><?php echo $sala['conteo']['ocupat']; ?></span> <span class="contador-separador">/</span> <span class="contador-reservat" title="Reservat"><?php echo $sala['conteo']['reservat']; ?></span>
                                     </span>
                                 </a>
                             </li>
@@ -153,10 +155,10 @@ $conteo_total = contarEstados($modulos_estado);
 
             <!-- Cuarta tarjeta según el rol -->
             <a href="<?php echo $accion['enlace']; ?>" class="tarjeta-zona tarjeta-accion">
-                <i class="fa-solid <?php echo $accion['icono']; ?> icono-dashboard accion-neon"></i>
+                <i class="fa-solid <?php echo $accion['icono']; ?> icono-dashboard"></i>
                 <h2><?php echo $accion['titulo']; ?></h2>
                 <p class="zona-descripcion"><?php echo $accion['descripcion']; ?></p>
-                <span class="boton-zona">Entrar</span>
+                <span class="boton-zona">Entrar <i class="fa-solid fa-arrow-right"></i></span>
             </a>
         </div>
     </main>

@@ -2,10 +2,11 @@
 // VISTA: RESERVAS ANTICIPADAS (rol gamemaster, puntos 28-30 del guión)
 // Arriba, el formulario para reservar un módulo (llega ?id_modulo=... desde el botón Reservar de sala.php).
 // Abajo, las reservas que están en curso o por llegar, con filtro por sala y día y botón Cancelar.
+// El admin también entra, pero solo para consultar y cancelar: reservar es cosa del gamemaster.
 
 session_start();
 
-$roles_permitidos = ['gamemaster'];
+$roles_permitidos = ['gamemaster', 'admin'];
 require_once '../includes/control_rol.php';
 
 require_once '../bd/conexion.php';
@@ -116,7 +117,8 @@ try {
     ?>
 
     <main class="crud-contenido">
-        <!-- Nueva reserva -->
+        <!-- Nueva reserva: solo el gamemaster (el admin ve la lista y puede cancelar) -->
+        <?php if ($rol_actual == 'gamemaster') { ?>
         <section class="crud-panel panel-reserva">
             <div class="crud-panel-cabecera">
                 <h2><i class="fa-solid fa-calendar-plus"></i> Nueva reserva</h2>
@@ -170,6 +172,7 @@ try {
                 </div>
             </form>
         </section>
+        <?php } ?>
 
         <!-- Reservas en curso y futuras -->
         <form method="GET" action="reservas.php" class="barra-filtros">

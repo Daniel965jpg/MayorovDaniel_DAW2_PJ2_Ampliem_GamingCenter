@@ -6,6 +6,23 @@ const FONDO_MODAL = "#161b22";
 const TEXTO_MODAL = "#e6edf3";
 const COLOR_CANCELAR = "#30363d";
 
+// Aviso pequeño en la esquina (toast) que se cierra solo. Lo usamos para los mensajes
+// de éxito/error y de "faltan datos", así no hay que pulsar "Aceptar" después de cada acción.
+// Los modales con botones solo quedan para confirmar UPDATE y DELETE.
+function mostrarToast(icono, texto, tiempo) {
+    Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: icono,
+        title: texto,
+        timer: tiempo,
+        timerProgressBar: true,
+        showConfirmButton: false,
+        background: FONDO_MODAL,
+        color: TEXTO_MODAL
+    });
+}
+
 
 // Login: no dejamos enviar el formulario con campos vacíos
 const formularioLogin = document.getElementById("formulario-login");
@@ -64,15 +81,7 @@ function validarContrasena() {
 }
 
 function avisoCampoVacio(nombreCampo) {
-    Swal.fire({
-        icon: "warning",
-        title: "¡Ups! Falta un dato",
-        text: "Falta escribir " + nombreCampo + ".",
-        confirmButtonText: "Vale, lo corrijo",
-        background: FONDO_MODAL,
-        color: TEXTO_MODAL,
-        confirmButtonColor: "#00d2ff"
-    });
+    mostrarToast("warning", "Falta escribir " + nombreCampo + ".", 2500);
 }
 
 
@@ -99,7 +108,8 @@ function enviarFiltros() {
 }
 
 
-// Módulos: pedimos confirmación antes de ocupar o liberar
+// Módulos: Ocupar y Liberar van directos (el resultado sale en un toast).
+// Solo pedimos confirmación al ocupar un módulo que tiene una reserva más tarde hoy.
 // Color del botón según la zona: azul PC, morado consolas y dorado VIP
 function colorSala(tipo) {
     let color;
@@ -113,24 +123,16 @@ function colorSala(tipo) {
     return color;
 }
 
-// La tarjeta llega por parámetro (onclick="return confirmarCambio(this)") y devolvemos false
-// para que el enlace solo se abra si se confirma en el SweetAlert
+// El enlace llega por parámetro (onclick="return confirmarCambio(this)") y devolvemos false
+// para que solo se abra si se confirma en el SweetAlert. data-aviso trae la hora de la reserva
 function confirmarCambio(enlace) {
     const tipo = enlace.getAttribute("data-tipo");
-
-    // Si el módulo está reservado, data-aviso trae la hora de la reserva y la enseñamos antes de ocupar
     const aviso = enlace.getAttribute("data-aviso");
-    let icono = "question";
-    let texto = "El cambio quedará guardado en el histórico.";
-    if (aviso != null && aviso.length > 0) {
-        icono = "warning";
-        texto = aviso + " " + texto;
-    }
 
     Swal.fire({
-        icon: icono,
+        icon: "warning",
         title: "¿" + enlace.title + "?",
-        text: texto,
+        text: aviso + " ¿Lo ocupas igualmente?",
         showCancelButton: true,
         confirmButtonText: "Sí, confirmar",
         cancelButtonText: "Cancelar",
@@ -310,17 +312,9 @@ function validarPasswordUsuario() {
     return campoObligatorio("password", "Falta escribir la contraseña.");
 }
 
+// Los errores ya salen en rojo debajo de cada campo: aquí basta un toast
 function avisoFormulario(texto) {
-    Swal.fire({
-        icon: "warning",
-        title: "¡Ups! Faltan datos",
-        text: texto,
-        confirmButtonText: "Vale, lo corrijo",
-        background: FONDO_MODAL,
-        color: TEXTO_MODAL,
-        confirmButtonColor: "#00d2ff",
-        heightAuto: false
-    });
+    mostrarToast("warning", texto, 2500);
 }
 
 
@@ -441,16 +435,7 @@ function confirmarEliminarSala(enlace) {
     const modulos = Number(enlace.getAttribute("data-modulos"));
 
     if (modulos > 0) {
-        Swal.fire({
-            icon: "info",
-            title: "No se puede eliminar",
-            text: nombre + " tiene " + modulos + " módulos. Bórralos o muévelos a otra sala antes.",
-            confirmButtonText: "Entendido",
-            background: FONDO_MODAL,
-            color: TEXTO_MODAL,
-            confirmButtonColor: "#00d2ff",
-            heightAuto: false
-        });
+        mostrarToast("info", nombre + " tiene " + modulos + " módulos. Bórralos o muévelos antes.", 4000);
         return false;
     }
 
@@ -781,37 +766,13 @@ function validarHorasReserva() {
 
 
 // Mensajes del servidor: PHP deja el texto en un div oculto (aviso-error o aviso-exito)
-// y aquí lo enseñamos en un SweetAlert
+// y aquí lo enseñamos en un toast. El de error dura un poco más para que dé tiempo a leerlo
 const avisoError = document.getElementById("aviso-error");
 if (avisoError != null) {
-    Swal.fire({
-        icon: "error",
-        title: "No permitido",
-        text: avisoError.textContent,
-        confirmButtonText: "Entendido",
-        background: FONDO_MODAL,
-        color: TEXTO_MODAL,
-        confirmButtonColor: "#ff4655",
-        customClass: {
-            popup: "swal-peligro"
-        },
-        heightAuto: false
-    });
+    mostrarToast("error", avisoError.textContent, 4500);
 }
 
 const avisoExito = document.getElementById("aviso-exito");
 if (avisoExito != null) {
-    Swal.fire({
-        icon: "success",
-        title: "Hecho",
-        text: avisoExito.textContent,
-        confirmButtonText: "Vale",
-        background: FONDO_MODAL,
-        color: TEXTO_MODAL,
-        confirmButtonColor: "#00ff88",
-        customClass: {
-            popup: "swal-exito"
-        },
-        heightAuto: false
-    });
+    mostrarToast("success", avisoExito.textContent, 2500);
 }

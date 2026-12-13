@@ -61,18 +61,13 @@ foreach ($modulos_estado as $modulo) {
 $conteo = contarEstados($modulos_de_sala);
 $ruta_imagen = imagenSala($sala_activa['imagen']);
 
-// Texto e icono de la zona para el banner, y banner compacto si la sala no tiene imagen
+// Texto e icono de la zona para la cabecera
 $zonas_sala = [
     'pc' => ['texto' => 'PC STANDARD', 'icono' => 'fa-computer'],
     'consola' => ['texto' => 'CONSOLA', 'icono' => 'fa-gamepad'],
     'vip' => ['texto' => 'VIP', 'icono' => 'fa-crown']
 ];
 $zona_sala = $zonas_sala[$sala_activa['tipo']];
-if ($ruta_imagen == '') {
-    $clase_banner = 'banner-sin-imagen';
-} else {
-    $clase_banner = '';
-}
 
 // Esta vista no es la de ocupados (lo mira tarjeta_modulo.php)
 $desde_ocupados = false;
@@ -82,7 +77,7 @@ $desde_ocupados = false;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars($sala_activa['nombre']); ?> - Hidden Arena</title>
+    <title><?php echo $sala_activa['nombre']; ?> - Hidden Arena</title>
     <link rel="icon" type="image/png" href="../img/logo-hidden-mini.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/styles.css">
@@ -95,7 +90,6 @@ $desde_ocupados = false;
     </video>
 
     <?php include '../includes/menu.php'; ?>
-
 
     <?php
     // Dejamos los mensajes en divs ocultos y script.js los enseña en un SweetAlert
@@ -110,53 +104,51 @@ $desde_ocupados = false;
     ?>
 
     <main class="contenido-sala">
-        <!-- Barra de la sala: volver, selector de sala y botón de histórico (solo admin) -->
-        <div class="barra-sala barra-<?php echo $sala_activa['tipo']; ?>">
-            <a href="dashboard.php" class="boton-volver"><i class="fa-solid fa-chevron-left"></i> Volver</a>
+        <!-- Una sola cabecera: imagen, nombre y contadores a la izquierda; selector e historial a la derecha -->
+        <section class="sala-cabecera sala-<?php echo $sala_activa['tipo']; ?>">
+            <div class="sala-titulo">
+                <?php if ($ruta_imagen != '') { ?>
+                    <img src="<?php echo htmlspecialchars($ruta_imagen); ?>" alt="<?php echo $sala_activa['nombre']; ?>" class="sala-miniatura">
+                <?php } else { ?>
+                    <!-- Sin imagen (o el archivo no está en uploads/salas/): el icono de la zona -->
+                    <div class="sala-miniatura sala-miniatura-vacia"><i class="fa-solid <?php echo $zona_sala['icono']; ?>"></i></div>
+                <?php } ?>
+                <div>
+                    <span class="badge-zona"><i class="fa-solid <?php echo $zona_sala['icono']; ?>"></i> <?php echo $zona_sala['texto']; ?></span>
+                    <h1><?php echo $sala_activa['nombre']; ?></h1>
+                    <!-- El title de cada etiqueta hace de leyenda de los 3 estados -->
+                    <p class="sala-contadores">
+                        <?php echo $conteo['total']; ?> módulos
+                        <span class="etiqueta-estado etiqueta-lliure" title="Sin ocupación ni reservas ahora"><?php echo $conteo['lliure']; ?> Lliure</span>
+                        <span class="etiqueta-estado etiqueta-ocupat" title="Ocupación directa o reserva en curso"><?php echo $conteo['ocupat']; ?> Ocupat</span>
+                        <span class="etiqueta-estado etiqueta-reservat" title="Reserva más tarde hoy"><?php echo $conteo['reservat']; ?> Reservat</span>
+                    </p>
+                </div>
+            </div>
 
-            <!-- Selector de sala: script.js envía el formulario al cambiarlo -->
-            <form method="GET" action="sala.php" id="formulario-sala" class="selector-sala">
-                <!-- Reenviamos la zona para no perderla al cambiar de sala -->
-                <input type="hidden" name="tipo" value="<?php echo $sala_activa['tipo']; ?>">
-                <label for="id_sala">Sala:</label>
-                <select name="id_sala" id="id_sala">
-                    <?php foreach ($salas as $sala) { ?>
-                        <?php if ($sala['id_sala'] == $sala_activa['id_sala']) { ?>
-                            <option value="<?php echo $sala['id_sala']; ?>" selected><?php echo htmlspecialchars($sala['nombre']); ?></option>
-                        <?php } else { ?>
-                            <option value="<?php echo $sala['id_sala']; ?>"><?php echo htmlspecialchars($sala['nombre']); ?></option>
+            <div class="sala-controles">
+                <!-- Selector de sala: script.js envía el formulario al cambiarlo -->
+                <form method="GET" action="sala.php" id="formulario-sala" class="selector-sala">
+                    <!-- Reenviamos la zona para no perderla al cambiar de sala -->
+                    <input type="hidden" name="tipo" value="<?php echo $sala_activa['tipo']; ?>">
+                    <label for="id_sala">Sala</label>
+                    <select name="id_sala" id="id_sala">
+                        <?php foreach ($salas as $sala) { ?>
+                            <?php if ($sala['id_sala'] == $sala_activa['id_sala']) { ?>
+                                <option value="<?php echo $sala['id_sala']; ?>" selected><?php echo $sala['nombre']; ?></option>
+                            <?php } else { ?>
+                                <option value="<?php echo $sala['id_sala']; ?>"><?php echo $sala['nombre']; ?></option>
+                            <?php } ?>
                         <?php } ?>
-                    <?php } ?>
-                </select>
-            </form>
+                    </select>
+                </form>
 
-            <!-- El histórico solo lo ven admin y gerent, así que el gamemaster no tiene este botón -->
-            <?php if ($rol_actual == 'admin') { ?>
-                <a href="historico.php?id_sala=<?php echo $sala_activa['id_sala']; ?>" class="boton-cabecera">Historial de Sala</a>
-            <?php } ?>
-        </div>
-        <!-- Banner con la imagen de la sala (si no hay imagen se queda el fondo oscuro) -->
-        <section class="banner-sala banner-<?php echo $sala_activa['tipo']; ?> <?php echo $clase_banner; ?>">
-            <?php if ($ruta_imagen != '') { ?>
-                <img src="<?php echo htmlspecialchars($ruta_imagen); ?>" alt="<?php echo htmlspecialchars($sala_activa['nombre']); ?>" class="banner-imagen">
-            <?php } ?>
-            <div class="banner-texto">
-                <span class="badge-zona"><i class="fa-solid <?php echo $zona_sala['icono']; ?>"></i> <?php echo $zona_sala['texto']; ?></span>
-                <h1><?php echo htmlspecialchars($sala_activa['nombre']); ?></h1>
-                <p><?php echo $conteo['total']; ?> módulos ·
-                    <span class="etiqueta-estado etiqueta-lliure"><?php echo $conteo['lliure']; ?> Lliure</span>
-                    <span class="etiqueta-estado etiqueta-ocupat"><?php echo $conteo['ocupat']; ?> Ocupat</span>
-                    <span class="etiqueta-estado etiqueta-reservat"><?php echo $conteo['reservat']; ?> Reservat</span>
-                </p>
+                <!-- El histórico solo lo ven admin y gerent, así que el gamemaster no tiene este botón -->
+                <?php if ($rol_actual == 'admin') { ?>
+                    <a href="historico.php?id_sala=<?php echo $sala_activa['id_sala']; ?>" class="boton-cabecera"><i class="fa-solid fa-clock-rotate-left"></i> Historial</a>
+                <?php } ?>
             </div>
         </section>
-
-        <!-- Leyenda de los 3 estados -->
-        <div class="leyenda-estados">
-            <span><span class="etiqueta-estado etiqueta-lliure">Lliure</span> sin ocupación ni reservas ahora</span>
-            <span><span class="etiqueta-estado etiqueta-ocupat">Ocupat</span> ocupación directa o reserva en curso</span>
-            <span><span class="etiqueta-estado etiqueta-reservat">Reservat</span> reserva más tarde hoy</span>
-        </div>
 
         <?php if (empty($modulos_de_sala)) { ?>
             <p class="mensaje-vacio">Esta sala todavía no tiene módulos.</p>

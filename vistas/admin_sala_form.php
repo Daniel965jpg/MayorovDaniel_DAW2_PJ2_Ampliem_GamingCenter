@@ -74,7 +74,7 @@ if ($editando) {
     <?php include '../includes/menu.php'; ?>
 
     <header class="cabecera">
-        <a href="admin_salas.php" class="boton-volver">&lt; Volver a salas</a>
+        <a href="admin_salas.php" class="boton-volver"><i class="fa-solid fa-chevron-left"></i> Volver a salas</a>
         <h1 class="cabecera-titulo"><?php echo $titulo; ?></h1>
     </header>
 

@@ -44,7 +44,7 @@ if (!in_array($tipo, $tipos_validos)) {
 
 try {
     // Necesitamos la imagen que tiene ahora para poder borrarla si la cambian
-    $stmt = $conexion->prepare("SELECT imagen FROM salas WHERE id_sala = ?");
+    $stmt = $conexion->prepare("SELECT imagen, tipo FROM salas WHERE id_sala = ?");
     $stmt->execute([$id_sala]);
     $sala = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -52,6 +52,27 @@ try {
         $_SESSION['error'] = 'La sala que quieres editar no existe.';
         header('Location: ../vistas/admin_salas.php');
         exit();
+    }
+
+    // Si cambia el tipo, los puestos de sus módulos tienen que seguir encajando:
+    // una sala con PCs no puede pasar a ser de consolas (ni al revés)
+    if ($tipo != $sala['tipo']) {
+        if ($tipo == 'consola') {
+            $sql = "SELECT COUNT(*) AS total FROM llocs
+                    WHERE tipo_dispositivo = 'pc' AND id_modulo IN (SELECT id_modulo FROM modulos WHERE id_sala = ?)";
+        } else {
+            $sql = "SELECT COUNT(*) AS total FROM llocs
+                    WHERE tipo_dispositivo != 'pc' AND id_modulo IN (SELECT id_modulo FROM modulos WHERE id_sala = ?)";
+        }
+        $stmt = $conexion->prepare($sql);
+        $stmt->execute([$id_sala]);
+        $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($fila['total'] > 0) {
+            $_SESSION['error'] = 'No se puede cambiar el tipo: la sala tiene ' . $fila['total'] . ' puestos que no encajan. Quítalos al almacén antes.';
+            header('Location: ' . $volver);
+            exit();
+        }
     }
 
     // El nombre no puede tenerlo OTRA sala (el suyo propio sí vale)

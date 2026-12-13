@@ -5,7 +5,8 @@
 
 session_start();
 
-$roles_permitidos = ['gamemaster'];
+// Cancelan el gamemaster y el admin (reservar solo el gamemaster, en reserva_crear_proc.php)
+$roles_permitidos = ['gamemaster', 'admin'];
 require_once '../includes/control_rol.php';
 
 if (!isset($_GET['id_reserva'])) {

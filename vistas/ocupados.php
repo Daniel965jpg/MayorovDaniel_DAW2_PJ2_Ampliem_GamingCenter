@@ -49,7 +49,10 @@ try {
 
 // El estado se calcula en PHP (estado_modulos.php), así que los filtros se aplican aquí:
 // el módulo tiene que estar Ocupat y cumplir todos los filtros que se hayan elegido
+// De paso contamos cuántos son por ocupación directa y cuántos por reserva en curso
 $ocupados = [];
+$total_directas = 0;
+$total_reservas = 0;
 foreach ($modulos_estado as $modulo) {
     if ($modulo['estado'] == 'ocupat') {
         $cumple = true;
@@ -61,6 +64,11 @@ foreach ($modulos_estado as $modulo) {
         }
         if ($cumple) {
             $ocupados[] = $modulo;
+            if ($modulo['origen'] == 'directa') {
+                $total_directas = $total_directas + 1;
+            } else {
+                $total_reservas = $total_reservas + 1;
+            }
         }
     }
 }
@@ -87,16 +95,19 @@ $desde_ocupados = true;
 
     <?php include '../includes/menu.php'; ?>
 
-    <!-- Cabecera: volver, título y botón de cierre -->
+    <!-- Cabecera: título, desglose y botón de cierre -->
     <header class="cabecera">
-        <a href="dashboard.php" class="boton-volver">&lt; Volver al panel</a>
-        <h1 class="cabecera-titulo">Módulos ocupados (<?php echo count($ocupados); ?>)</h1>
-        <div class="cabecera-acciones">
-            <!-- Cierre de Local: solo para el admin -->
-            <?php if ($es_admin) { ?>
-                <a href="../procs/cierre_local_proc.php" id="boton-cierre" class="boton-cierre">Cierre de Local</a>
-            <?php } ?>
+        <div>
+            <h1 class="cabecera-titulo">Módulos ocupados (<?php echo count($ocupados); ?>)</h1>
+            <p class="cabecera-subtitulo">
+                <i class="fa-solid fa-user-clock"></i> <?php echo $total_directas; ?> por ocupación directa ·
+                <i class="fa-solid fa-calendar-check"></i> <?php echo $total_reservas; ?> por reserva en curso
+            </p>
         </div>
+        <!-- Cierre de Local: solo para el admin -->
+        <?php if ($es_admin) { ?>
+            <a href="../procs/cierre_local_proc.php" id="boton-cierre" class="boton-cierre"><i class="fa-solid fa-power-off"></i> Cierre de Local</a>
+        <?php } ?>
     </header>
 
     <?php
@@ -112,39 +123,30 @@ $desde_ocupados = true;
     ?>
 
     <main class="vista-ocupados">
-        <!-- Filtros: al cambiar un desplegable, script.js envía el formulario -->
-        <form method="GET" action="ocupados.php" id="formulario-filtros" class="caja-filtros">
-            <div class="filtro">
-                <label for="filtro-sala">Sala</label>
-                <select name="id_sala" id="filtro-sala">
-                    <option value="">Todas</option>
-                    <?php foreach ($salas as $sala) { ?>
-                        <?php if ($sala['id_sala'] == $filtro_sala) { ?>
-                            <option value="<?php echo $sala['id_sala']; ?>" selected><?php echo htmlspecialchars($sala['nombre']); ?></option>
-                        <?php } else { ?>
-                            <option value="<?php echo $sala['id_sala']; ?>"><?php echo htmlspecialchars($sala['nombre']); ?></option>
-                        <?php } ?>
+        <!-- Filtros en una línea (se suman): al cambiar un desplegable, script.js envía el formulario -->
+        <form method="GET" action="ocupados.php" id="formulario-filtros" class="barra-filtros">
+            <i class="fa-solid fa-filter"></i>
+            <select name="id_sala" id="filtro-sala" aria-label="Sala">
+                <option value="">Todas las salas</option>
+                <?php foreach ($salas as $sala) { ?>
+                    <?php if ($sala['id_sala'] == $filtro_sala) { ?>
+                        <option value="<?php echo $sala['id_sala']; ?>" selected><?php echo $sala['nombre']; ?></option>
+                    <?php } else { ?>
+                        <option value="<?php echo $sala['id_sala']; ?>"><?php echo $sala['nombre']; ?></option>
                     <?php } ?>
-                </select>
-            </div>
-
-            <div class="filtro">
-                <label for="filtro-gamemaster">Gamemaster</label>
-                <select name="id_usuario" id="filtro-gamemaster">
-                    <option value="">Todos</option>
-                    <?php foreach ($usuarios as $gamemaster) { ?>
-                        <?php if ($gamemaster['id_usuario'] == $filtro_usuario) { ?>
-                            <option value="<?php echo $gamemaster['id_usuario']; ?>" selected><?php echo htmlspecialchars($gamemaster['nom_real'] . ' ' . $gamemaster['cognom_real']); ?></option>
-                        <?php } else { ?>
-                            <option value="<?php echo $gamemaster['id_usuario']; ?>"><?php echo htmlspecialchars($gamemaster['nom_real'] . ' ' . $gamemaster['cognom_real']); ?></option>
-                        <?php } ?>
+                <?php } ?>
+            </select>
+            <select name="id_usuario" id="filtro-gamemaster" aria-label="Gamemaster">
+                <option value="">Todos los gamemasters</option>
+                <?php foreach ($usuarios as $gamemaster) { ?>
+                    <?php if ($gamemaster['id_usuario'] == $filtro_usuario) { ?>
+                        <option value="<?php echo $gamemaster['id_usuario']; ?>" selected><?php echo $gamemaster['nom_real'] . ' ' . $gamemaster['cognom_real']; ?></option>
+                    <?php } else { ?>
+                        <option value="<?php echo $gamemaster['id_usuario']; ?>"><?php echo $gamemaster['nom_real'] . ' ' . $gamemaster['cognom_real']; ?></option>
                     <?php } ?>
-                </select>
-            </div>
-
-            <div class="filtro-botones">
-                <a href="ocupados.php" class="boton-limpiar">Quitar filtros</a>
-            </div>
+                <?php } ?>
+            </select>
+            <a href="ocupados.php" class="boton-limpiar">Limpiar</a>
         </form>
 
         <?php if (empty($ocupados)) { ?>

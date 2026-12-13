@@ -92,30 +92,21 @@ try {
 
     <main class="crud-contenido">
         <!-- Filtros sumativos: se pueden usar los dos a la vez -->
-        <form method="GET" action="admin_usuarios.php" class="caja-filtros">
-            <div class="filtro">
-                <label for="buscar">Buscar</label>
-                <input type="text" name="buscar" id="buscar" placeholder="Usuario, nombre o apellido" value="<?php echo $filtro_buscar; ?>">
-            </div>
-
-            <div class="filtro">
-                <label for="rol">Rol</label>
-                <select name="rol" id="rol">
-                    <option value="">Todos</option>
-                    <?php foreach ($nombres_rol as $valor => $texto) { ?>
-                        <?php if ($valor == $filtro_rol) { ?>
-                            <option value="<?php echo $valor; ?>" selected><?php echo $texto; ?></option>
-                        <?php } else { ?>
-                            <option value="<?php echo $valor; ?>"><?php echo $texto; ?></option>
-                        <?php } ?>
+        <form method="GET" action="admin_usuarios.php" class="barra-filtros">
+            <i class="fa-solid fa-filter"></i>
+            <input type="text" name="buscar" placeholder="Usuario, nombre o apellido" aria-label="Buscar" value="<?php echo $filtro_buscar; ?>">
+            <select name="rol" aria-label="Rol">
+                <option value="">Todos los roles</option>
+                <?php foreach ($nombres_rol as $valor => $texto) { ?>
+                    <?php if ($valor == $filtro_rol) { ?>
+                        <option value="<?php echo $valor; ?>" selected><?php echo $texto; ?></option>
+                    <?php } else { ?>
+                        <option value="<?php echo $valor; ?>"><?php echo $texto; ?></option>
                     <?php } ?>
-                </select>
-            </div>
-
-            <div class="filtro-botones">
-                <button type="submit" class="boton-filtrar">Filtrar</button>
-                <a href="admin_usuarios.php" class="boton-limpiar">Limpiar</a>
-            </div>
+                <?php } ?>
+            </select>
+            <button type="submit" class="boton-filtrar">Filtrar</button>
+            <a href="admin_usuarios.php" class="boton-limpiar">Limpiar</a>
         </form>
 
         <section class="crud-panel">
