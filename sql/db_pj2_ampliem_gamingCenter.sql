@@ -16,10 +16,11 @@ CREATE TABLE usuarios (
 ) ENGINE=InnoDB;
 
 -- Salas: en imagen guardamos solo el nombre del archivo, el fichero está en uploads/salas/
+-- El tipo 'mixta' es una sala con PC y consolas a la vez
 CREATE TABLE salas (
     id_sala INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(50) UNIQUE NOT NULL,
-    tipo ENUM('pc','consola','vip') NOT NULL,
+    tipo ENUM('pc','consola','vip','mixta') NOT NULL,
     imagen VARCHAR(255) NULL
 ) ENGINE=InnoDB;
 
@@ -85,17 +86,19 @@ INSERT INTO usuarios (username, password, nom_real, cognom_real, rol) VALUES
 ('marc',  '$2y$10$GEMxzSEDQlhZwZY0S0sCZuLrD7/5cGiLNyj.FwRLf.7lKe06HoScO', 'Marc', 'Soler', 'manteniment');
 
 
--- ===== SALAS (ids 1 a 9) con el nombre de su imagen en uploads/salas/ =====
+-- ===== SALAS (ids 1 a 10) con el nombre de su imagen en uploads/salas/ =====
+-- La sala 10 es mixta (PC y consolas juntos) y todavía no tiene módulos
 INSERT INTO salas (nombre, tipo, imagen) VALUES
 ('SALA 1: PC STANDARD', 'pc', 'sala1-pc-standard.jpg'),
 ('SALA 2: PC STANDARD', 'pc', 'sala2-pc-standard.jpg'),
 ('SALA 3: PC STANDARD', 'pc', 'sala3-pc-standard.jpg'),
 ('SALA 4: PC STANDARD', 'pc', 'sala4-pc-standard.jpg'),
-('SALA 5: CONSOLE ZONE', 'consola', 'sala5-console-zone.jpg'),
+('SALA 5: CONSOLE ZONE', 'consola', 'sala5-consolas.jpg'),
 ('SALA 6: VR', 'consola', 'sala6-vr.jpg'),
 ('SALA 7: SIMULADORES', 'consola', 'sala7-simuladores.jpg'),
 ('SALA 8: SALA VIP', 'vip', 'sala8-vip.jpg'),
-('SALA 9: SALA VIP', 'vip', 'sala9-vip.jpg');
+('SALA 9: SALA VIP', 'vip', 'sala9-vip.jpg'),
+('SALA 10: PC Y CONSOLAS', 'mixta', 'sala10-mixta.jpg');
 
 
 -- ===== MÓDULOS (ids 1 a 41) =====

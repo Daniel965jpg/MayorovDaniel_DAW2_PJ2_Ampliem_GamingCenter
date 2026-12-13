@@ -60,7 +60,7 @@ try {
     die();
 }
 
-// Del almacén solo enseñamos los aparatos que encajan en esta sala (PC en pc/vip; el resto en consola)
+// Del almacén solo enseñamos los aparatos que encajan en esta sala (PC en pc/vip; el resto en consola; todo en mixta)
 $disponibles = [];
 foreach ($almacen as $lloc) {
     if (dispositivoCompatible($lloc['tipo_dispositivo'], $modulo['tipo_sala'])) {
@@ -151,7 +151,8 @@ $nombres_dispositivo = [
                                        data-pregunta="¿Quitar al almacén?"
                                        data-texto="<?php echo $lloc['nombre']; ?> saldrá de <?php echo $modulo['nombre']; ?> y volverá al almacén."
                                        data-peligro="si"
-                                       onclick="return confirmarEnlace(this)"><i class="fa-solid fa-box"></i> Quitar al almacén</a>
+                                       onclick="return confirmarEnlace(this)"
+                                       title="Quitar al almacén"><i class="fa-solid fa-box-archive"></i> Quitar</a>
                                 <?php } ?>
                             </div>
                         <?php } ?>
@@ -193,7 +194,7 @@ $nombres_dispositivo = [
                                         <input type="hidden" name="id_modulo" value="<?php echo $id_modulo; ?>">
                                         <input type="hidden" name="id_lloc" value="<?php echo $lloc['id_lloc']; ?>">
                                         <input type="hidden" name="volver" value="modulo">
-                                        <button type="submit"><i class="fa-solid fa-plus"></i> Añadir al módulo</button>
+                                        <button type="submit" title="Añadir al módulo"><i class="fa-solid fa-plus"></i> Añadir</button>
                                     </form>
                                 <?php } ?>
                             </div>

@@ -1,28 +1,36 @@
+/* ===== TIPOGRAFÍA ===== */
+/* Chakra Petch para títulos, menú y botones (aire de esports); el texto normal sigue en Segoe UI */
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap');
+
+
 /* ===== VARIABLES Y ESTILOS GENERALES ===== */
 
 :root {
     /* Fondos */
-    --bg-principal: #090c10;
-    --bg-tarjeta: #1a1d1f;
-    --bg-input: #0f171d;
-    --borde: #2b302a;
+    --bg-principal: #07090d;
+    --bg-tarjeta: #12161c;
+    --bg-input: #0b0f14;
+    --borde: #232a33;
+    --borde-fuerte: #333d49;
 
     /* Texto */
-    --texto: #e6edf3;
-    --texto-secundario: #8b949e;
+    --texto: #e8edf2;
+    --texto-secundario: #8a96a3;
 
     /* Colores de hardware (tipos de sala) */
     --color-pc: #00d2ff;
     --color-consola: #a855f7;
     --color-vip: #f59e0b;
+    --color-mixta: #f472b6;
 
     /* Colores de estado (módulos) */
     --color-libre: #00ff88;
     --color-ocupado: #ff4655;
 
     /* Medidas comunes */
-    --radio: 12px;
-    --sombra: 0 10px 30px rgba(0, 0, 0, 0.5);
+    --radio: 6px;
+    --sombra: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --fuente-titulos: 'Chakra Petch', 'Segoe UI', sans-serif;
 }
 
 * {
@@ -33,15 +41,17 @@
 
 body {
     font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    font-size: 15px;
     background-color: var(--bg-principal);
     color: var(--texto);
+    overflow-x: hidden;
 }
 
 /* ===== MENSAJES DE AVISO (ERROR / ÉXITO) ===== */
 
 .mensaje-aviso {
     padding: 12px 16px;
-    border-radius: 8px;
+    border-radius: var(--radio);
     margin-bottom: 20px;
     font-size: 0.9rem;
 }
@@ -231,19 +241,35 @@ body {
     justify-content: space-between;
     align-items: center;
     gap: 12px 20px;
-    padding: 16px 24px;
-    background-color: var(--bg-tarjeta);
+    padding: 22px 32px;
+    background: linear-gradient(90deg, rgba(0, 210, 255, 0.07), transparent 55%), var(--bg-tarjeta);
     border-bottom: 1px solid var(--borde);
 }
 
+/* Barrita cian inclinada delante del título: la "firma" de todas las pantallas */
 .cabecera-titulo {
-    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--fuente-titulos);
+    font-size: 1.5rem;
+    font-weight: 700;
     letter-spacing: 2px;
     text-transform: uppercase;
 }
 
+.cabecera-titulo::before {
+    content: "";
+    flex-shrink: 0;
+    width: 5px;
+    height: 24px;
+    background-color: var(--color-pc);
+    transform: skewX(-15deg);
+}
+
 .cabecera-subtitulo {
     margin-top: 4px;
+    padding-left: 17px;
     color: var(--texto-secundario);
     font-size: 0.85rem;
 }
@@ -253,7 +279,7 @@ body {
 }
 
 body > .mensaje-aviso {
-    margin: 24px 24px 0;
+    margin: 24px 32px 0;
 }
 
 .oculto {
@@ -263,7 +289,11 @@ body > .mensaje-aviso {
 /* ===== BOTONES COMUNES (volver, cabecera, filtros y cierre) ===== */
 
 .boton-volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: var(--texto-secundario);
+    font-size: 0.85rem;
     text-decoration: none;
 }
 
@@ -271,55 +301,91 @@ body > .mensaje-aviso {
     color: var(--color-pc);
 }
 
+.boton-cabecera,
+.boton-filtrar,
+.boton-limpiar,
+.boton-cierre,
+.boton-nuevo,
+.boton-editar,
+.boton-eliminar,
+.boton-guardar,
+.boton-cancelar,
+.boton-modulo,
+.boton-reparar,
+.enlace-gestionar,
+.boton-puestos,
+.boton-zona {
+    font-family: var(--fuente-titulos);
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
 .boton-cabecera {
-    padding: 8px 14px;
-    border: 1px solid var(--borde);
-    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border: 1px solid var(--borde-fuerte);
+    border-radius: var(--radio);
     color: var(--texto);
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     text-decoration: none;
     white-space: nowrap;
-    transition: border-color 0.2s, color 0.2s;
+    transition: border-color 0.2s, color 0.2s, background-color 0.2s;
 }
 
 .boton-cabecera:hover {
     border-color: var(--color-pc);
     color: var(--color-pc);
+    background-color: rgba(0, 210, 255, 0.06);
 }
 
 .boton-filtrar,
 .boton-limpiar {
     padding: 8px 16px;
-    border-radius: 8px;
-    font-size: 0.9rem;
+    border-radius: var(--radio);
+    font-size: 0.8rem;
     cursor: pointer;
     text-decoration: none;
+    text-align: center;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 
 .boton-filtrar {
-    background-color: var(--color-pc);
+    background-color: transparent;
     border: 1px solid var(--color-pc);
+    color: var(--color-pc);
+}
+
+.boton-filtrar:hover {
+    background-color: var(--color-pc);
     color: var(--bg-principal);
-    font-weight: bold;
 }
 
 .boton-limpiar {
     background-color: transparent;
-    border: 1px solid var(--borde);
+    border: 1px solid var(--borde-fuerte);
     color: var(--texto-secundario);
 }
 
 .boton-limpiar:hover {
     color: var(--texto);
+    border-color: var(--texto-secundario);
 }
 
 /* Cierre de local: el único botón rojo de la cabecera porque cierra todo */
 .boton-cierre {
-    padding: 8px 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 16px;
     border: 1px solid var(--color-ocupado);
-    border-radius: 8px;
+    border-radius: var(--radio);
     color: var(--color-ocupado);
-    font-weight: bold;
+    font-size: 0.8rem;
     text-decoration: none;
     white-space: nowrap;
     transition: background-color 0.2s, color 0.2s;
@@ -344,6 +410,10 @@ body > .mensaje-aviso {
     border: 1px solid var(--color-vip);
 }
 
+.swal-sala-mixta {
+    border: 1px solid var(--color-mixta);
+}
+
 .swal-peligro {
     border: 1px solid var(--color-ocupado);
 }
@@ -362,17 +432,33 @@ body > .mensaje-aviso {
     --averiat-fondo: #3a2020;
 
     /* Tarjetas encima del vídeo: el mismo gris oscuro que las del CRUD, casi opaco */
-    --cristal: rgba(26, 29, 31, 0.94);
+    --cristal: rgba(18, 22, 28, 0.94);
 }
 
 .etiqueta-estado {
-    display: inline-block;
-    padding: 3px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
     border-radius: 20px;
-    font-size: 0.78rem;
-    font-weight: bold;
+    font-family: var(--fuente-titulos);
+    font-size: 0.72rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+/* Puntito del color del estado delante del texto (solo en los 4 estados) */
+.etiqueta-lliure::before,
+.etiqueta-ocupat::before,
+.etiqueta-reservat::before,
+.etiqueta-averiat::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: currentColor;
 }
 
 .etiqueta-lliure {
@@ -403,11 +489,11 @@ body > .mensaje-aviso {
 
 /* Capa más oscura que en el login para que las tarjetas se lean bien */
 .pagina-panel::before {
-    background-color: rgba(9, 12, 16, 0.82);
+    background-color: rgba(7, 9, 13, 0.84);
 }
 
 .pagina-panel .cabecera {
-    background-color: var(--cristal);
+    background: linear-gradient(90deg, rgba(0, 210, 255, 0.08), transparent 55%), var(--cristal);
 }
 
 
@@ -419,21 +505,49 @@ body > .mensaje-aviso {
     z-index: 10;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 20px;
+    min-height: 60px;
     padding: 0 24px;
-    background-color: rgba(10, 16, 22, 0.96);
+    background-color: rgba(7, 9, 13, 0.96);
     border-bottom: 1px solid var(--borde);
+}
+
+/* Línea fina con los colores de las 3 zonas debajo del menú */
+.menu::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-pc), var(--color-consola), var(--color-vip));
+    opacity: 0.6;
 }
 
 .menu-marca {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
-    padding: 6px 0;
+    gap: 10px;
+    color: var(--texto);
+    text-decoration: none;
 }
 
 .menu-marca img {
-    height: 42px;
+    height: 34px;
     width: auto;
+}
+
+.menu-marca-texto {
+    font-family: var(--fuente-titulos);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.menu-marca-texto strong {
+    color: var(--color-pc);
 }
 
 /* El checkbox solo sirve para abrir y cerrar el menú en móvil */
@@ -451,79 +565,144 @@ body > .mensaje-aviso {
     flex: 1;
     align-items: center;
     gap: 16px;
+    min-width: 0;
 }
 
 .menu-lista {
     display: flex;
     flex: 1;
     justify-content: center;
-    align-items: center;
+    align-items: stretch;
     list-style: none;
 }
 
 .menu-derecha {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 
 .menu-enlace {
-    display: block;
-    padding: 18px 14px;
-    border-bottom: 2px solid transparent;
+    display: flex;
+    align-items: center;
+    height: 60px;
+    padding: 0 12px;
     color: var(--texto-secundario);
-    font-size: 0.85rem;
-    letter-spacing: 1px;
+    font-family: var(--fuente-titulos);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
     text-decoration: none;
     white-space: nowrap;
-    transition: color 0.2s;
+    transition: color 0.2s, background-color 0.2s;
 }
 
 .menu-enlace:hover {
     color: var(--texto);
+    background-color: rgba(255, 255, 255, 0.03);
 }
 
-/* Página actual: texto y línea cian */
+/* Página actual: texto cian, barra abajo y un degradado suave que sube */
 .menu-activo {
     color: var(--color-pc);
-    border-bottom-color: var(--color-pc);
+    background: linear-gradient(to top, rgba(0, 210, 255, 0.14), transparent 70%);
+    box-shadow: inset 0 -2px 0 var(--color-pc);
 }
 
-/* Nombre del usuario como badge discreto */
+/* Pastilla del usuario: icono redondo, nombre y su rol */
 .menu-usuario {
-    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 4px;
+    background-color: var(--bg-input);
     border: 1px solid var(--borde);
     border-radius: 20px;
-    color: var(--texto-secundario);
     font-size: 0.82rem;
     white-space: nowrap;
 }
 
-.menu-usuario i {
+.menu-avatar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 26px;
+    height: 26px;
+    background-color: rgba(0, 210, 255, 0.12);
+    border-radius: 50%;
     color: var(--color-pc);
+    font-size: 0.72rem;
+}
+
+.menu-nombre {
+    font-weight: 600;
+}
+
+.menu-rol {
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-family: var(--fuente-titulos);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* Mismos colores que las etiquetas de rol del CRUD de usuarios */
+.rol-admin {
+    color: var(--color-ocupado);
+    background-color: rgba(255, 70, 85, 0.15);
+}
+
+.rol-gamemaster {
+    color: var(--color-pc);
+    background-color: rgba(0, 210, 255, 0.12);
+}
+
+.rol-gerent {
+    color: var(--color-consola);
+    background-color: rgba(168, 85, 247, 0.15);
+}
+
+.rol-manteniment {
+    color: var(--color-vip);
+    background-color: rgba(245, 158, 11, 0.15);
 }
 
 .menu-salir {
-    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
     border: 1px solid var(--borde);
-    border-radius: 8px;
-    transition: border-color 0.2s, color 0.2s;
+    border-radius: var(--radio);
+    color: var(--texto-secundario);
+    font-family: var(--fuente-titulos);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 0.2s, color 0.2s, background-color 0.2s;
 }
 
 .menu-salir:hover {
     border-color: var(--color-ocupado);
     color: var(--color-ocupado);
+    background-color: rgba(255, 70, 85, 0.08);
 }
 
 
-/* ===== PANEL: 3 ZONAS + TARJETA DEL ROL ===== */
+/* ===== PANEL: ZONAS + TARJETA DEL ROL ===== */
 
 .panel-contenido {
     width: 100%;
     max-width: 1440px;
     margin: 0 auto;
-    padding: 24px;
+    padding: 28px 32px;
 }
 
 /* Resumen del local en la cabecera */
@@ -535,21 +714,29 @@ body > .mensaje-aviso {
     font-size: 0.9rem;
 }
 
+.resumen-texto strong {
+    margin-right: 4px;
+    font-family: var(--fuente-titulos);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* Tantas columnas como quepan: 4 o 5 tarjetas en escritorio según haya salas mixtas */
 .zonas {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
     gap: 20px;
 }
 
-/* Tarjeta limpia: borde fino y solo una línea arriba con el color de la zona */
+/* Tarjeta limpia: sin rayas de color, el color de la zona solo va en el icono y al pasar el ratón */
 .tarjeta-zona {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
+    min-width: 0;
     padding: 20px;
     background-color: var(--cristal);
     border: 1px solid var(--borde);
-    border-top: 3px solid var(--neon);
     border-radius: var(--radio);
     color: var(--texto);
     text-decoration: none;
@@ -562,18 +749,28 @@ body > .mensaje-aviso {
 
 .tarjeta-pc {
     --neon: var(--color-pc);
+    --neon-fondo: rgba(0, 210, 255, 0.1);
 }
 
 .tarjeta-consola {
     --neon: var(--color-consola);
+    --neon-fondo: rgba(168, 85, 247, 0.12);
 }
 
 .tarjeta-vip {
     --neon: var(--color-vip);
+    --neon-fondo: rgba(245, 158, 11, 0.1);
+}
+
+.tarjeta-mixta {
+    --neon: var(--color-mixta);
+    --neon-fondo: rgba(244, 114, 182, 0.1);
 }
 
 .tarjeta-accion {
-    --neon: var(--texto-secundario);
+    --neon: var(--color-pc);
+    --neon-fondo: rgba(0, 210, 255, 0.06);
+    border-style: dashed;
 }
 
 /* Icono en una cajita con el color de la zona, título y descripción al lado */
@@ -590,15 +787,17 @@ body > .mensaje-aviso {
     align-items: center;
     width: 44px;
     height: 44px;
-    border: 1px solid var(--neon);
-    border-radius: 10px;
+    background-color: var(--neon-fondo);
+    border-radius: var(--radio);
     color: var(--neon);
     font-size: 1.2rem;
 }
 
 .tarjeta-zona h2 {
-    font-size: 1rem;
-    letter-spacing: 1px;
+    font-family: var(--fuente-titulos);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
 }
 
@@ -608,86 +807,125 @@ body > .mensaje-aviso {
     font-size: 0.8rem;
 }
 
+/* Resumen de la zona en una línea: 14 Lliure · 2 Ocupat · 0 Reservat */
 .zona-totales {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    align-items: center;
+    gap: 2px 6px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--borde);
+    font-family: var(--fuente-titulos);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
 }
 
-.zona-totales .etiqueta-estado {
-    padding: 3px 10px;
-    font-size: 0.7rem;
+.zona-punto {
+    color: var(--texto-secundario);
 }
 
-/* Lista de salas: una fila por sala con sus contadores Lliure / Ocupat / Reservat */
+.texto-lliure {
+    color: var(--lliure-texto);
+}
+
+.texto-ocupat {
+    color: var(--ocupat-texto);
+}
+
+.texto-reservat {
+    color: var(--reservat-texto);
+}
+
+/* Lista de salas: nombre completo, cuántos módulos libres y un punto por módulo */
 .lista-salas {
     display: flex;
     flex: 1;
     flex-direction: column;
-    border-top: 1px solid var(--borde);
+    gap: 6px;
     list-style: none;
 }
 
 .fila-sala {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 4px 12px;
-    padding: 10px 4px;
-    border-bottom: 1px solid var(--borde);
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    background-color: rgba(255, 255, 255, 0.025);
+    border: 1px solid transparent;
+    border-radius: var(--radio);
     color: var(--texto);
     text-decoration: none;
-}
-
-.lista-salas li:last-child .fila-sala {
-    border-bottom: none;
+    transition: background-color 0.2s, border-color 0.2s;
 }
 
 /* Solo las filas con href (admin y gamemaster) reaccionan al ratón */
 .fila-sala[href]:hover {
-    background-color: rgba(255, 255, 255, 0.04);
+    background-color: var(--neon-fondo);
+    border-color: var(--neon);
 }
 
 .fila-sala[href]:hover .nombre-sala {
     color: var(--neon);
 }
 
-.fila-cabecera {
+.fila-sala[href]:hover i {
+    color: var(--neon);
+    transform: translateX(3px);
+}
+
+.fila-cabecera,
+.fila-estado {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 
 .nombre-sala {
-    font-size: 0.85rem;
-    font-weight: bold;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.libres-sala {
+    flex-shrink: 0;
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
 }
 
 .fila-sala i {
+    flex-shrink: 0;
     color: var(--texto-secundario);
     font-size: 0.7rem;
+    transition: color 0.2s, transform 0.2s;
 }
 
-.contadores-sala {
-    font-size: 0.85rem;
-    font-weight: bold;
-    white-space: nowrap;
+/* Puntos de los módulos: verde libre, lila ocupado, naranja reservado */
+.puntos-sala {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
 }
 
-.contador-lliure {
-    color: var(--lliure-texto);
+.punto-modulo {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
 }
 
-.contador-ocupat {
-    color: var(--ocupat-texto);
+.punto-lliure {
+    background-color: var(--lliure-texto);
 }
 
-.contador-reservat {
-    color: var(--reservat-texto);
+.punto-ocupat {
+    background-color: var(--ocupat-texto);
+    box-shadow: 0 0 6px var(--ocupat-texto);
 }
 
-.contador-separador {
-    color: var(--texto-secundario);
+.punto-reservat {
+    background-color: var(--reservat-texto);
 }
 
 /* Cuarta tarjeta (la del rol): centrada y con un botón */
@@ -698,26 +936,27 @@ body > .mensaje-aviso {
 }
 
 .tarjeta-accion .icono-dashboard {
-    width: 56px;
-    height: 56px;
-    font-size: 1.5rem;
+    width: 64px;
+    height: 64px;
+    font-size: 1.6rem;
 }
 
 .boton-zona {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     margin-top: 4px;
-    padding: 8px 18px;
-    border: 1px solid var(--borde);
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: bold;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    transition: border-color 0.2s, color 0.2s;
+    padding: 9px 20px;
+    border: 1px solid var(--color-pc);
+    border-radius: var(--radio);
+    color: var(--color-pc);
+    font-size: 0.8rem;
+    transition: background-color 0.2s, color 0.2s;
 }
 
 .tarjeta-accion:hover .boton-zona {
-    border-color: var(--color-pc);
-    color: var(--color-pc);
+    background-color: var(--color-pc);
+    color: var(--bg-principal);
 }
 
 
@@ -728,7 +967,7 @@ body > .mensaje-aviso {
     width: 100%;
     max-width: 1440px;
     margin: 0 auto;
-    padding: 24px;
+    padding: 28px 32px;
 }
 
 .sala-cabecera {
@@ -737,9 +976,9 @@ body > .mensaje-aviso {
     justify-content: space-between;
     align-items: center;
     gap: 16px 24px;
-    margin-bottom: 20px;
-    padding: 16px 20px;
-    background-color: var(--cristal);
+    margin-bottom: 24px;
+    padding: 18px 20px;
+    background: radial-gradient(circle at 0% 50%, var(--neon-fondo), transparent 55%), var(--cristal);
     border: 1px solid var(--borde);
     border-left: 3px solid var(--neon);
     border-radius: var(--radio);
@@ -747,35 +986,51 @@ body > .mensaje-aviso {
 
 .sala-pc {
     --neon: var(--color-pc);
+    --neon-fondo: rgba(0, 210, 255, 0.12);
 }
 
 .sala-consola {
     --neon: var(--color-consola);
+    --neon-fondo: rgba(168, 85, 247, 0.14);
 }
 
 .sala-vip {
     --neon: var(--color-vip);
+    --neon-fondo: rgba(245, 158, 11, 0.12);
+}
+
+.sala-mixta {
+    --neon: var(--color-mixta);
+    --neon-fondo: rgba(244, 114, 182, 0.12);
 }
 
 .sala-titulo {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 18px;
+    min-width: 0;
+}
+
+.sala-titulo > div {
+    min-width: 0;
 }
 
 .sala-titulo h1 {
-    font-size: 1.3rem;
-    letter-spacing: 1px;
+    font-family: var(--fuente-titulos);
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
 }
 
 .sala-miniatura {
     flex-shrink: 0;
-    width: 120px;
-    height: 72px;
+    width: 150px;
+    height: 90px;
     object-fit: cover;
-    border: 1px solid var(--borde);
-    border-radius: 8px;
+    border: 1px solid var(--neon);
+    border-radius: var(--radio);
 }
 
 .sala-miniatura-vacia {
@@ -784,16 +1039,19 @@ body > .mensaje-aviso {
     align-items: center;
     background-color: var(--bg-input);
     color: var(--neon);
-    font-size: 1.6rem;
+    font-size: 1.8rem;
 }
 
 .badge-zona {
-    display: inline-block;
-    margin-bottom: 2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
     color: var(--neon);
-    font-size: 0.7rem;
-    font-weight: bold;
-    letter-spacing: 2px;
+    font-family: var(--fuente-titulos);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 2.5px;
 }
 
 .sala-contadores {
@@ -801,7 +1059,7 @@ body > .mensaje-aviso {
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    margin-top: 6px;
+    margin-top: 10px;
     color: var(--texto-secundario);
     font-size: 0.85rem;
 }
@@ -821,19 +1079,28 @@ body > .mensaje-aviso {
 
 .selector-sala label {
     color: var(--texto-secundario);
+    font-family: var(--fuente-titulos);
     font-size: 0.75rem;
-    letter-spacing: 1px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
 }
 
 .selector-sala select {
-    padding: 8px 12px;
+    min-width: 0;
+    padding: 9px 12px;
     background-color: var(--bg-input);
-    border: 1px solid var(--borde);
-    border-radius: 8px;
+    border: 1px solid var(--borde-fuerte);
+    border-radius: var(--radio);
     color: var(--texto);
     font-size: 0.9rem;
     color-scheme: dark;
+    cursor: pointer;
+}
+
+.selector-sala select:focus {
+    outline: none;
+    border-color: var(--neon);
 }
 
 
@@ -842,17 +1109,18 @@ body > .mensaje-aviso {
 /* min() evita que una tarjeta de 290px se salga en móviles de 320px */
 .rejilla-modulos {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 18px;
 }
 
-/* Mismo estilo que los paneles del CRUD; el estado solo pinta la línea de arriba */
+/* El estado pinta la línea de arriba y tiñe un poco el fondo de la tarjeta */
 .tarjeta-modulo {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 16px;
-    background-color: var(--cristal);
+    gap: 14px;
+    min-width: 0;
+    padding: 18px;
+    background: linear-gradient(180deg, var(--estado-fondo), transparent 45%), var(--cristal);
     border: 1px solid var(--borde);
     border-top: 3px solid var(--estado);
     border-radius: var(--radio);
@@ -865,49 +1133,61 @@ body > .mensaje-aviso {
 
 .modulo-lliure {
     --estado: var(--lliure-texto);
+    --estado-fondo: rgba(197, 247, 107, 0.06);
 }
 
 .modulo-ocupat {
     --estado: var(--ocupat-texto);
+    --estado-fondo: rgba(180, 163, 245, 0.10);
 }
 
 .modulo-reservat {
     --estado: var(--reservat-texto);
+    --estado-fondo: rgba(245, 183, 121, 0.08);
 }
 
 .modulo-cabecera {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
 }
 
 .modulo-tipo {
+    padding: 3px 8px;
+    border: 1px solid var(--borde-fuerte);
+    border-radius: 4px;
     color: var(--texto-secundario);
-    font-size: 0.75rem;
-    font-weight: bold;
+    font-family: var(--fuente-titulos);
+    font-size: 0.7rem;
+    font-weight: 700;
     letter-spacing: 2px;
 }
 
 .modulo-nombre {
-    font-size: 1.1rem;
+    font-family: var(--fuente-titulos);
+    font-size: 1.3rem;
+    font-weight: 700;
     letter-spacing: 1px;
+    text-transform: uppercase;
 }
 
 .modulo-sala {
-    margin-top: -8px;
+    margin-top: -10px;
     color: var(--texto-secundario);
     font-size: 0.8rem;
 }
 
 /* Quién tiene el módulo y desde cuándo */
 .modulo-info {
-    padding: 8px 10px;
+    padding: 9px 12px;
     background-color: var(--bg-input);
     border: 1px solid var(--borde);
-    border-radius: 8px;
+    border-left: 2px solid var(--estado);
+    border-radius: 0 var(--radio) var(--radio) 0;
     color: var(--texto-secundario);
     font-size: 0.8rem;
-    line-height: 1.5;
+    line-height: 1.55;
 }
 
 .modulo-info i {
@@ -920,7 +1200,7 @@ body > .mensaje-aviso {
     font-weight: bold;
 }
 
-/* Miniaturas de los puestos: imagen del aparato y su nombre debajo */
+/* Miniaturas de los puestos: imagen del aparato y su nombre debajo (sin enlace) */
 .chips-puestos {
     display: flex;
     flex-wrap: wrap;
@@ -933,17 +1213,15 @@ body > .mensaje-aviso {
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    width: 68px;
-    padding: 8px 4px;
+    width: 70px;
+    padding: 8px 4px 6px;
     background-color: var(--bg-input);
     border: 1px solid var(--borde);
-    border-radius: 10px;
+    border-radius: var(--radio);
     color: var(--texto);
     font-size: 0.72rem;
-    font-weight: bold;
+    font-weight: 600;
     text-align: center;
-    text-decoration: none;
-    transition: border-color 0.2s, transform 0.2s;
 }
 
 .chip-puesto img {
@@ -952,10 +1230,11 @@ body > .mensaje-aviso {
     object-fit: contain;
 }
 
-/* Para admin y gamemaster la miniatura es un enlace a "Gestionar puestos" */
-.chip-enlace:hover {
-    border-color: var(--color-pc);
-    transform: translateY(-2px);
+.chip-nombre {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* Puesto averiado dentro de un módulo: rojo suave y la imagen en gris */
@@ -983,39 +1262,51 @@ body > .mensaje-aviso {
     font-size: 0.78rem;
 }
 
+.modulo-capacidad strong {
+    color: var(--texto);
+}
+
 .modulo-aviso {
     padding: 8px 10px;
     background-color: var(--averiat-fondo);
-    border-radius: 8px;
+    border-radius: var(--radio);
     color: var(--averiat-texto);
     font-size: 0.8rem;
 }
 
+/* Botones que se reparten el ancho a partes iguales; la nota ocupa su propia fila */
 .modulo-acciones {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: 8px;
 }
 
+.modulo-acciones .boton-modulo {
+    flex: 1 1 110px;
+}
+
 .modulo-nota {
+    flex-basis: 100%;
+    padding: 8px 10px;
+    background-color: var(--bg-input);
+    border-radius: var(--radio);
     color: var(--texto-secundario);
     font-size: 0.78rem;
 }
 
-/* Botones outline con el color del estado al que llevan */
+/* Botones outline con el color del estado al que llevan; se rellenan al pasar el ratón */
 .boton-modulo {
     display: inline-flex;
+    justify-content: center;
     align-items: center;
-    gap: 6px;
-    padding: 8px 14px;
+    gap: 8px;
+    padding: 10px 14px;
     background-color: transparent;
     border: 1px solid;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: bold;
+    border-radius: var(--radio);
+    font-size: 0.82rem;
     text-decoration: none;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s, color 0.2s;
 }
 
 .boton-ocupar {
@@ -1024,7 +1315,8 @@ body > .mensaje-aviso {
 }
 
 .boton-ocupar:hover {
-    background-color: var(--ocupat-fondo);
+    background-color: var(--ocupat-texto);
+    color: var(--bg-principal);
 }
 
 .boton-liberar {
@@ -1033,7 +1325,8 @@ body > .mensaje-aviso {
 }
 
 .boton-liberar:hover {
-    background-color: var(--lliure-fondo);
+    background-color: var(--lliure-texto);
+    color: var(--bg-principal);
 }
 
 .boton-reservar {
@@ -1042,18 +1335,22 @@ body > .mensaje-aviso {
 }
 
 .boton-reservar:hover {
-    background-color: var(--reservat-fondo);
+    background-color: var(--reservat-texto);
+    color: var(--bg-principal);
 }
 
 /* "Gestionar puestos": botón secundario gris que se vuelve cian al pasar el ratón */
 .enlace-gestionar,
 .boton-puestos {
-    display: inline-block;
-    padding: 8px 12px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
     border: 1px solid var(--borde);
-    border-radius: 8px;
+    border-radius: var(--radio);
     color: var(--texto-secundario);
-    font-size: 0.82rem;
+    font-size: 0.75rem;
     text-align: center;
     text-decoration: none;
     white-space: nowrap;
@@ -1067,21 +1364,35 @@ body > .mensaje-aviso {
     background-color: rgba(0, 210, 255, 0.06);
 }
 
+/* En la tarjeta del módulo va a todo el ancho, separado de los botones de arriba */
+.tarjeta-modulo .enlace-gestionar {
+    border-style: dashed;
+}
+
+
 /* ===== PLANTILLA CRUD (ZONA ADMIN) =====
    La usan los listados y formularios de usuarios, salas, módulos e inventario.
    Los filtros de todos los listados usan .barra-filtros (más abajo) */
 
+/* Sin vídeo: cuadrícula muy suave y un brillo cian arriba, como en el login */
 .pagina-crud {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    background-color: var(--bg-principal);
+    background-image:
+        radial-gradient(ellipse at 50% -10%, rgba(0, 210, 255, 0.08), transparent 60%),
+        linear-gradient(rgba(0, 210, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 210, 255, 0.025) 1px, transparent 1px);
+    background-size: 100% 100%, 40px 40px, 40px 40px;
+    background-attachment: fixed;
 }
 
 .crud-contenido {
     width: 100%;
     max-width: 1440px;
     margin: 0 auto;
-    padding: 28px 24px;
+    padding: 28px 32px;
 }
 
 .crud-panel {
@@ -1097,12 +1408,17 @@ body > .mensaje-aviso {
     justify-content: space-between;
     align-items: center;
     gap: 16px;
-    padding: 20px 24px;
+    padding: 16px 22px;
+    background-color: rgba(255, 255, 255, 0.02);
     border-bottom: 1px solid var(--borde);
 }
 
 .crud-panel-cabecera h2 {
-    font-size: 1.1rem;
+    font-family: var(--fuente-titulos);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
 }
 
 .crud-panel-cabecera > span {
@@ -1111,7 +1427,8 @@ body > .mensaje-aviso {
 }
 
 .crud-panel > .mensaje-vacio {
-    padding: 24px;
+    padding: 28px 24px;
+    text-align: center;
 }
 
 /* Tabla del listado */
@@ -1128,14 +1445,18 @@ body > .mensaje-aviso {
 
 .crud-tabla th,
 .crud-tabla td {
-    padding: 14px 18px;
+    padding: 13px 18px;
     border-bottom: 1px solid var(--borde);
+    vertical-align: middle;
 }
 
 .crud-tabla th {
+    background-color: var(--bg-input);
     color: var(--color-pc);
-    font-size: 0.78rem;
-    letter-spacing: 0.06em;
+    font-family: var(--fuente-titulos);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
 }
 
@@ -1143,8 +1464,12 @@ body > .mensaje-aviso {
     border-bottom: 0;
 }
 
+.crud-tabla tbody tr {
+    transition: background-color 0.15s;
+}
+
 .crud-tabla tbody tr:hover {
-    background-color: rgba(255, 255, 255, 0.03);
+    background-color: rgba(0, 210, 255, 0.04);
 }
 
 .crud-acciones {
@@ -1157,16 +1482,19 @@ body > .mensaje-aviso {
     font-size: 0.85rem;
 }
 
-/* Botones: nuevo (azul relleno), editar (borde azul), eliminar (borde rojo) */
+/* Botones: nuevo (cian relleno, el principal), editar (borde cian), eliminar (borde rojo) */
 .boton-nuevo,
 .boton-editar,
 .boton-eliminar,
 .boton-guardar,
 .boton-cancelar {
-    display: inline-block;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
     padding: 8px 14px;
-    border-radius: 8px;
-    font-size: 0.85rem;
+    border-radius: var(--radio);
+    font-size: 0.78rem;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
@@ -1175,18 +1503,20 @@ body > .mensaje-aviso {
 
 .boton-nuevo,
 .boton-guardar {
+    padding: 10px 18px;
     background-color: var(--color-pc);
     border: 1px solid var(--color-pc);
     color: var(--bg-principal);
-    font-weight: bold;
+    font-weight: 700;
 }
 
 .boton-nuevo:hover,
 .boton-guardar:hover {
-    box-shadow: 0 0 15px rgba(0, 210, 255, 0.5);
+    box-shadow: 0 0 16px rgba(0, 210, 255, 0.45);
 }
 
 .boton-editar {
+    background-color: transparent;
     border: 1px solid var(--color-pc);
     color: var(--color-pc);
 }
@@ -1197,6 +1527,7 @@ body > .mensaje-aviso {
 }
 
 .boton-eliminar {
+    background-color: transparent;
     border: 1px solid var(--color-ocupado);
     color: var(--color-ocupado);
 }
@@ -1204,17 +1535,17 @@ body > .mensaje-aviso {
 .boton-eliminar:hover {
     background-color: var(--color-ocupado);
     color: var(--bg-principal);
-    box-shadow: 0 0 15px rgba(255, 70, 85, 0.5);
 }
 
 .boton-cancelar {
     background-color: transparent;
-    border: 1px solid var(--borde);
+    border: 1px solid var(--borde-fuerte);
     color: var(--texto-secundario);
 }
 
 .boton-cancelar:hover {
     color: var(--texto);
+    border-color: var(--texto-secundario);
 }
 
 /* Etiquetas de rol (misma forma que .etiqueta-estado) */
@@ -1253,9 +1584,11 @@ body > .mensaje-aviso {
 }
 
 .crud-campo label {
+    font-family: var(--fuente-titulos);
     font-size: 0.75rem;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 1.5px;
     color: var(--texto-secundario);
 }
 
@@ -1263,18 +1596,19 @@ body > .mensaje-aviso {
 .crud-campo select {
     padding: 10px 12px;
     background-color: var(--bg-input);
-    border: 1px solid var(--borde);
-    border-radius: 8px;
+    border: 1px solid var(--borde-fuerte);
+    border-radius: var(--radio);
     color: var(--texto);
     font-size: 0.95rem;
     color-scheme: dark;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .crud-campo input:focus,
 .crud-campo select:focus {
     outline: none;
     border-color: var(--color-pc);
-    box-shadow: 0 0 0 2px rgba(0, 210, 255, 0.2);
+    box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.15);
 }
 
 .crud-nota {
@@ -1287,7 +1621,8 @@ body > .mensaje-aviso {
     display: flex;
     justify-content: flex-end;
     gap: 10px;
-    padding-top: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--borde);
 }
 
 .crud-formulario-panel {
@@ -1311,6 +1646,11 @@ body > .mensaje-aviso {
     background-color: rgba(245, 158, 11, 0.15);
 }
 
+.etiqueta-tipo-mixta {
+    color: var(--color-mixta);
+    background-color: rgba(244, 114, 182, 0.15);
+}
+
 /* Miniatura de la imagen en el listado y la imagen actual en el formulario */
 .crud-miniatura {
     display: block;
@@ -1318,7 +1658,18 @@ body > .mensaje-aviso {
     height: 56px;
     object-fit: cover;
     border: 1px solid var(--borde);
-    border-radius: 8px;
+    border-radius: var(--radio);
+}
+
+/* Miniaturas de sala que se abren en grande al clicar (verImagenSala en script.js) */
+.imagen-ampliable {
+    cursor: pointer;
+    transition: transform 0.2s, filter 0.2s;
+}
+
+.imagen-ampliable:hover {
+    transform: scale(1.04);
+    filter: brightness(1.15);
 }
 
 .crud-miniatura-vacia {
@@ -1366,24 +1717,42 @@ body > .mensaje-aviso {
     gap: 10px;
     padding: 10px 12px;
     margin-bottom: 20px;
-    background-color: var(--bg-tarjeta);
+    background-color: var(--cristal);
     border: 1px solid var(--borde);
     border-radius: var(--radio);
 }
 
+.barra-filtros > i {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 32px;
+    height: 32px;
+    background-color: rgba(0, 210, 255, 0.1);
+    border-radius: var(--radio);
+    color: var(--color-pc);
+}
+
 .barra-filtros i {
-    color: var(--texto-secundario);
+    color: var(--color-pc);
 }
 
 .barra-filtros input,
 .barra-filtros select {
-    padding: 7px 10px;
+    min-width: 0;
+    padding: 8px 10px;
     background-color: var(--bg-input);
-    border: 1px solid var(--borde);
-    border-radius: 8px;
+    border: 1px solid var(--borde-fuerte);
+    border-radius: var(--radio);
     color: var(--texto);
     font-size: 0.85rem;
     color-scheme: dark;
+}
+
+.barra-filtros input:focus,
+.barra-filtros select:focus {
+    outline: none;
+    border-color: var(--color-pc);
 }
 
 .barra-filtros input[type="text"] {
@@ -1392,8 +1761,8 @@ body > .mensaje-aviso {
 
 .barra-filtros .boton-filtrar,
 .barra-filtros .boton-limpiar {
-    padding: 7px 14px;
-    font-size: 0.85rem;
+    padding: 8px 14px;
+    font-size: 0.78rem;
 }
 
 /* Filtro rápido en "pastillas" (Todos, Almacén, Asignados, Averiados) */
@@ -1406,16 +1775,22 @@ body > .mensaje-aviso {
 
 .pastilla {
     padding: 6px 12px;
-    border: 1px solid var(--borde);
+    border: 1px solid var(--borde-fuerte);
     border-radius: 20px;
     color: var(--texto-secundario);
-    font-size: 0.8rem;
+    font-family: var(--fuente-titulos);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
     text-decoration: none;
     white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
 }
 
 .pastilla:hover {
     color: var(--texto);
+    border-color: var(--texto-secundario);
 }
 
 .pastilla-activa {
@@ -1433,20 +1808,30 @@ body > .mensaje-aviso {
 .form-en-linea select {
     padding: 6px 8px;
     background-color: var(--bg-input);
-    border: 1px solid var(--borde);
-    border-radius: 8px;
+    border: 1px solid var(--borde-fuerte);
+    border-radius: var(--radio);
     color: var(--texto);
     font-size: 0.8rem;
+    color-scheme: dark;
 }
 
 .form-en-linea button {
     padding: 6px 12px;
     background-color: var(--lliure-fondo);
     border: 1px solid var(--lliure-texto);
-    border-radius: 8px;
+    border-radius: var(--radio);
     color: var(--lliure-texto);
-    font-size: 0.8rem;
+    font-family: var(--fuente-titulos);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
     cursor: pointer;
+}
+
+.form-en-linea button:hover {
+    background-color: var(--lliure-texto);
+    color: var(--bg-principal);
 }
 
 /* Número de puestos frente a capacidad; en naranja si el módulo no tiene ninguno operativo */
@@ -1475,28 +1860,37 @@ body > .mensaje-aviso {
     align-items: center;
     gap: 12px;
     margin-bottom: 20px;
+    padding: 14px 18px;
+    background-color: var(--bg-tarjeta);
+    border: 1px solid var(--borde);
+    border-left: 3px solid var(--color-pc);
+    border-radius: var(--radio);
     color: var(--texto-secundario);
 }
 
 .modulo-resumen strong {
     color: var(--texto);
-    font-size: 1.1rem;
+    font-family: var(--fuente-titulos);
+    font-size: 1.15rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
 }
 
 .puestos-columnas {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 20px;
 }
 
 .puestos-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(120px, 100%), 1fr));
     gap: 12px;
     padding: 20px;
 }
 
 .puesto-tarjeta {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1506,6 +1900,11 @@ body > .mensaje-aviso {
     border: 1px solid var(--borde);
     border-radius: var(--radio);
     text-align: center;
+    transition: border-color 0.2s;
+}
+
+.puesto-tarjeta:hover {
+    border-color: var(--borde-fuerte);
 }
 
 .puesto-tarjeta img {
@@ -1524,12 +1923,15 @@ body > .mensaje-aviso {
     text-transform: uppercase;
 }
 
+/* Botones a lo ancho de la tarjeta; si no caben, el texto baja de línea en vez de salirse */
 .puesto-tarjeta .boton-eliminar,
 .puesto-tarjeta button {
     width: 100%;
-    padding: 6px 8px;
-    font-size: 0.78rem;
+    max-width: 100%;
+    padding: 7px 8px;
+    font-size: 0.75rem;
     text-align: center;
+    white-space: normal;
 }
 
 .puesto-tarjeta form {
@@ -1539,9 +1941,18 @@ body > .mensaje-aviso {
 .puesto-tarjeta button {
     background-color: var(--lliure-fondo);
     border: 1px solid var(--lliure-texto);
-    border-radius: 8px;
+    border-radius: var(--radio);
     color: var(--lliure-texto);
+    font-family: var(--fuente-titulos);
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
     cursor: pointer;
+}
+
+.puesto-tarjeta button:hover {
+    background-color: var(--lliure-texto);
+    color: var(--bg-principal);
 }
 
 .puesto-bloqueado {
@@ -1554,7 +1965,7 @@ body > .mensaje-aviso {
     margin-bottom: 20px;
     background-color: var(--ocupat-fondo);
     border: 1px solid var(--ocupat-texto);
-    border-radius: 8px;
+    border-radius: var(--radio);
     color: var(--ocupat-texto);
     font-size: 0.9rem;
 }
@@ -1564,19 +1975,22 @@ body > .mensaje-aviso {
 
 /* Reparar: outline verde de "Lliure" */
 .boton-reparar {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     padding: 8px 14px;
     border: 1px solid var(--lliure-texto);
-    border-radius: 8px;
+    border-radius: var(--radio);
     color: var(--lliure-texto);
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s, color 0.2s;
 }
 
 .boton-reparar:hover {
-    background-color: var(--lliure-fondo);
+    background-color: var(--lliure-texto);
+    color: var(--bg-principal);
 }
 
 /* Formulario de reserva: los 4 campos en una fila en escritorio */
@@ -1607,29 +2021,37 @@ body > .mensaje-aviso {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 16px;
+    padding: 9px 16px;
     background-color: var(--bg-tarjeta);
     border: 1px solid var(--borde);
-    border-radius: 8px;
+    border-radius: var(--radio);
     color: var(--texto-secundario);
+    font-family: var(--fuente-titulos);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
     text-decoration: none;
+    transition: color 0.2s, border-color 0.2s;
 }
 
 .pestana:hover {
     color: var(--texto);
+    border-color: var(--borde-fuerte);
 }
 
 .pestana-activa {
     border-color: var(--color-pc);
+    background-color: rgba(0, 210, 255, 0.08);
     color: var(--color-pc);
-    box-shadow: 0 0 12px rgba(0, 210, 255, 0.2);
+    box-shadow: inset 0 -2px 0 var(--color-pc);
 }
 
 .pestana-contador {
     padding: 1px 8px;
     background-color: var(--bg-input);
     border-radius: 20px;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: bold;
 }
 

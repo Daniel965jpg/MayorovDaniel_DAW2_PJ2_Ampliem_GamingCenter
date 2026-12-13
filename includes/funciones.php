@@ -31,9 +31,11 @@ function contarEstados($lista) {
 }
 
 // ¿Puede ir este aparato en este tipo de sala? Los PC van en salas pc y vip;
-// mandos, gafas VR y simuladores, en las salas de consola
+// mandos, gafas VR y simuladores, en las salas de consola. En una sala mixta cabe todo
 function dispositivoCompatible($tipo_dispositivo, $tipo_sala) {
-    if ($tipo_dispositivo == 'pc') {
+    if ($tipo_sala == 'mixta') {
+        $compatible = true;
+    } elseif ($tipo_dispositivo == 'pc') {
         $compatible = ($tipo_sala == 'pc' || $tipo_sala == 'vip');
     } else {
         $compatible = ($tipo_sala == 'consola');

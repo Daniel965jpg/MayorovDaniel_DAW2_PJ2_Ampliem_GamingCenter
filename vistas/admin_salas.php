@@ -15,12 +15,14 @@ require_once '../includes/funciones.php';
 $nombres_tipo = [
     'pc' => 'PC',
     'consola' => 'Consola',
-    'vip' => 'VIP'
+    'vip' => 'VIP',
+    'mixta' => 'Mixta'
 ];
 $iconos_tipo = [
     'pc' => 'fa-desktop',
     'consola' => 'fa-gamepad',
-    'vip' => 'fa-crown'
+    'vip' => 'fa-crown',
+    'mixta' => 'fa-shuffle'
 ];
 
 $filtro_buscar = '';
@@ -138,7 +140,7 @@ try {
                                 <tr>
                                     <td>
                                         <?php if (!empty($ruta_imagen)) { ?>
-                                            <img src="<?php echo htmlspecialchars($ruta_imagen); ?>" alt="Imagen de la sala" class="crud-miniatura">
+                                            <img src="<?php echo htmlspecialchars($ruta_imagen); ?>" alt="<?php echo $sala['nombre']; ?>" class="crud-miniatura imagen-ampliable" title="Ver en grande" onclick="verImagenSala(this.src, this.alt)">
                                         <?php } else { ?>
                                             <!-- Sin foto (o el archivo no está en uploads/salas/): icono -->
                                             <div class="crud-miniatura crud-miniatura-vacia"><i class="fa-solid fa-image"></i></div>

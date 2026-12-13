@@ -65,7 +65,8 @@ $ruta_imagen = imagenSala($sala_activa['imagen']);
 $zonas_sala = [
     'pc' => ['texto' => 'PC STANDARD', 'icono' => 'fa-computer'],
     'consola' => ['texto' => 'CONSOLA', 'icono' => 'fa-gamepad'],
-    'vip' => ['texto' => 'VIP', 'icono' => 'fa-crown']
+    'vip' => ['texto' => 'VIP', 'icono' => 'fa-crown'],
+    'mixta' => ['texto' => 'MIXTA', 'icono' => 'fa-shuffle']
 ];
 $zona_sala = $zonas_sala[$sala_activa['tipo']];
 
@@ -108,7 +109,7 @@ $desde_ocupados = false;
         <section class="sala-cabecera sala-<?php echo $sala_activa['tipo']; ?>">
             <div class="sala-titulo">
                 <?php if ($ruta_imagen != '') { ?>
-                    <img src="<?php echo htmlspecialchars($ruta_imagen); ?>" alt="<?php echo $sala_activa['nombre']; ?>" class="sala-miniatura">
+                    <img src="<?php echo htmlspecialchars($ruta_imagen); ?>" alt="<?php echo $sala_activa['nombre']; ?>" class="sala-miniatura imagen-ampliable" title="Ver en grande" onclick="verImagenSala(this.src, this.alt)">
                 <?php } else { ?>
                     <!-- Sin imagen (o el archivo no está en uploads/salas/): el icono de la zona -->
                     <div class="sala-miniatura sala-miniatura-vacia"><i class="fa-solid <?php echo $zona_sala['icono']; ?>"></i></div>

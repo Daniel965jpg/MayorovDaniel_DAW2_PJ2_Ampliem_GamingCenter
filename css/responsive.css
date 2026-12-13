@@ -2,6 +2,28 @@
 /* Tres cortes: tablet (1024px), móvil (768px) y móvil pequeño (480px, pensado para 375-412px) */
 
 
+/* ===== PORTÁTILES (hasta 1300px) ===== */
+/* El admin tiene 8 enlaces: quitamos el texto del logo y apretamos el menú para que quepa en una línea */
+@media (max-width: 1300px) {
+
+    .menu {
+        gap: 12px;
+        padding: 0 16px;
+    }
+
+    .menu-marca-texto,
+    .menu-salir span {
+        display: none;
+    }
+
+    .menu-enlace {
+        padding: 0 9px;
+        font-size: 0.78rem;
+        letter-spacing: 1px;
+    }
+}
+
+
 /* ===== TABLETS Y PANTALLAS MEDIANAS (hasta 1024px) ===== */
 @media (max-width: 1024px) {
 
@@ -9,14 +31,43 @@
     .menu {
         flex-wrap: wrap;
         justify-content: space-between;
-        padding: 0 20px;
+        gap: 0;
+        padding: 0 16px;
+    }
+
+    .menu-marca {
+        min-height: 56px;
     }
 
     .menu-hamburguesa {
-        display: block;
-        padding: 14px 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 42px;
+        height: 42px;
+        border: 1px solid var(--borde-fuerte);
+        border-radius: var(--radio);
         color: var(--texto);
+        font-size: 1.1rem;
         cursor: pointer;
+    }
+
+    /* Con el menú abierto el icono pasa de las 3 rayas a la X */
+    .icono-cerrar {
+        display: none;
+    }
+
+    .menu-check:checked ~ .menu-hamburguesa {
+        border-color: var(--color-pc);
+        color: var(--color-pc);
+    }
+
+    .menu-check:checked ~ .menu-hamburguesa .icono-abrir {
+        display: none;
+    }
+
+    .menu-check:checked ~ .menu-hamburguesa .icono-cerrar {
+        display: inline;
     }
 
     .menu-desplegable {
@@ -25,10 +76,11 @@
         flex-direction: column;
         align-items: stretch;
         gap: 0;
+        padding-bottom: 12px;
         border-top: 1px solid var(--borde);
     }
 
-    /* El checkbox marcado (al pulsar "Menú") enseña la lista */
+    /* El checkbox marcado (al pulsar el botón) enseña la lista */
     .menu-check:checked ~ .menu-desplegable {
         display: flex;
     }
@@ -36,36 +88,48 @@
     .menu-lista {
         flex-direction: column;
         align-items: stretch;
+        padding-top: 6px;
+    }
+
+    /* En el desplegable hay sitio: vuelven el nombre del local y el texto de Salir */
+    .menu-marca-texto,
+    .menu-salir span {
+        display: inline;
     }
 
     .menu-enlace {
-        padding: 14px 8px;
-        border-bottom: 0;
+        height: 48px;
+        padding: 0 14px;
         border-left: 3px solid transparent;
+        font-size: 0.85rem;
+        letter-spacing: 1.5px;
     }
 
     .menu-activo {
+        background: linear-gradient(90deg, rgba(0, 210, 255, 0.14), transparent 70%);
         border-left-color: var(--color-pc);
+        box-shadow: none;
     }
 
     .menu-derecha {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 10px 0;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 6px;
+        padding-top: 12px;
         border-top: 1px solid var(--borde);
     }
 
     .menu-usuario {
-        text-align: center;
+        min-width: 0;
+    }
+
+    .menu-nombre {
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .menu-salir {
-        text-align: center;
-    }
-
-    /* Panel: 2 tarjetas por fila */
-    .zonas {
-        grid-template-columns: repeat(2, 1fr);
+        min-height: 44px;
     }
 
     /* Reserva: 2 campos por fila */
@@ -86,7 +150,11 @@
     }
 
     .cabecera-titulo {
-        font-size: 1.15rem;
+        font-size: 1.2rem;
+    }
+
+    body > .mensaje-aviso {
+        margin: 16px 16px 0;
     }
 
     .cabecera > .boton-nuevo,
@@ -116,24 +184,22 @@
         padding: 16px 12px;
     }
 
-    /* Panel y sala: tarjetas en una columna */
-    .zonas,
-    .rejilla-modulos {
-        grid-template-columns: 1fr;
-    }
-
     /* Cabecera de la sala: todo apilado y el selector a lo ancho */
     .sala-cabecera {
         padding: 14px;
     }
 
+    .sala-titulo {
+        gap: 14px;
+    }
+
     .sala-titulo h1 {
-        font-size: 1.1rem;
+        font-size: 1.3rem;
     }
 
     .sala-miniatura {
-        width: 80px;
-        height: 56px;
+        width: 96px;
+        height: 64px;
     }
 
     .sala-controles,
@@ -147,14 +213,23 @@
     }
 
     .sala-controles .boton-cabecera {
+        min-height: 44px;
+    }
+
+    .sala-controles .boton-cabecera {
         flex: 1;
         padding: 12px;
         text-align: center;
     }
 
     /* Botones de la tarjeta más grandes para el dedo */
-    .boton-modulo {
-        padding: 10px 14px;
+    .boton-modulo,
+    .enlace-gestionar {
+        min-height: 44px;
+    }
+
+    .modulo-nombre {
+        font-size: 1.15rem;
     }
 
     /* Plantilla CRUD: formulario a una columna y botones a lo ancho */
@@ -191,10 +266,15 @@
         text-align: center;
     }
 
+    .crud-panel-cabecera .boton-nuevo,
+    .cabecera > .boton-nuevo {
+        min-height: 44px;
+    }
+
     /* Barra de filtros: el buscador ocupa el hueco que quede */
     .barra-filtros input[type="text"] {
         min-width: 0;
-        flex: 1;
+        flex: 1 1 180px;
     }
 
     .pastillas {
@@ -263,5 +343,22 @@
     /* Las miniaturas de puestos un poco más pequeñas para que quepan 4 por fila */
     .chip-puesto {
         width: 62px;
+    }
+
+    /* Nombre del local un poco más pequeño al lado del logo */
+    .menu-marca-texto {
+        font-size: 0.9rem;
+    }
+
+    .cabecera {
+        padding: 14px;
+    }
+
+    .sala-titulo h1 {
+        font-size: 1.2rem;
+    }
+
+    .zona-cabecera {
+        gap: 12px;
     }
 }

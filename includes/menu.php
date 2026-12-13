@@ -38,12 +38,18 @@ if ($rol_actual == 'admin') {
 $pagina_actual = basename($_SERVER['PHP_SELF']);
 ?>
 <nav class="menu">
-    <!-- Logo a la izquierda -->
-    <a href="dashboard.php" class="menu-marca"><img src="../img/logo-hidden-mini.png" alt="Hidden Arena"></a>
+    <!-- Logo y nombre del local a la izquierda -->
+    <a href="dashboard.php" class="menu-marca">
+        <img src="../img/logo-hidden-mini.png" alt="Hidden Arena">
+        <span class="menu-marca-texto">Hidden<strong>Arena</strong></span>
+    </a>
 
     <!-- Hamburguesa sin JavaScript: el label marca un checkbox oculto y el CSS enseña la lista -->
     <input type="checkbox" id="menu-check" class="menu-check">
-    <label for="menu-check" class="menu-hamburguesa"><i class="fa-solid fa-bars"></i> Menú</label>
+    <label for="menu-check" class="menu-hamburguesa" title="Abrir menú">
+        <i class="fa-solid fa-bars icono-abrir"></i>
+        <i class="fa-solid fa-xmark icono-cerrar"></i>
+    </label>
 
     <div class="menu-desplegable">
     <!-- Enlaces del rol en el centro -->
@@ -62,8 +68,12 @@ $pagina_actual = basename($_SERVER['PHP_SELF']);
     <!-- Usuario y cierre de sesión a la derecha -->
     <div class="menu-derecha">
         <!-- nom_real ya se guarda pasado por limpiarDato: se pinta tal cual para no escaparlo dos veces -->
-        <span class="menu-usuario"><i class="fa-solid fa-user"></i> <?php echo $nombre_actual; ?> (<?php echo $rol_actual; ?>)</span>
-        <a href="../procs/logout.php" class="menu-enlace menu-salir">Cerrar sesión</a>
+        <span class="menu-usuario">
+            <span class="menu-avatar"><i class="fa-solid fa-user"></i></span>
+            <span class="menu-nombre"><?php echo $nombre_actual; ?></span>
+            <span class="menu-rol rol-<?php echo $rol_actual; ?>"><?php echo $rol_actual; ?></span>
+        </span>
+        <a href="../procs/logout.php" class="menu-salir" title="Cerrar sesión"><i class="fa-solid fa-power-off"></i> <span>Salir</span></a>
     </div>
     </div>
 </nav>

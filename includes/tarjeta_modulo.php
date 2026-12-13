@@ -3,7 +3,7 @@
 // La incluyen sala.php y ocupados.php dentro de su foreach. Necesita $modulo (viene de
 // estado_modulos.php), $rol_actual, $mi_id y $desde_ocupados (true si estamos en ocupados.php,
 // para que los botones vuelvan allí). Ocupar/liberar/reservar solo los ve el gamemaster;
-// gestionar los puestos (botón y miniaturas clicables) lo pueden hacer el gamemaster y el admin.
+// el botón de gestionar los puestos lo ven el gamemaster y el admin.
 
 if ($modulo['operativos'] > 0) {
     $hay_puestos = true;
@@ -50,7 +50,7 @@ $imagenes_dispositivo = ['pc' => 'ordenador-estandar.png', 'mando' => 'consola-s
         <p class="modulo-info"><i class="fa-solid fa-clock"></i> Reservado hoy <?php echo $modulo['franja']; ?><br><span class="modulo-responsable"><?php echo $modulo['responsable']; ?></span></p>
     <?php } ?>
 
-    <!-- Puestos asignados. Para admin y gamemaster cada miniatura lleva a gestionar los puestos -->
+    <!-- Puestos asignados: solo informativos, para gestionarlos está el botón de abajo -->
     <ul class="chips-puestos">
         <?php foreach ($modulo['llocs'] as $lloc) { ?>
             <?php
@@ -61,25 +61,17 @@ $imagenes_dispositivo = ['pc' => 'ordenador-estandar.png', 'mando' => 'consola-s
             }
             ?>
             <li>
-                <?php if ($puede_gestionar) { ?>
-                    <a href="<?php echo $enlace_gestionar; ?>" class="<?php echo $clase_chip; ?> chip-enlace" title="Gestionar los puestos de <?php echo $modulo['nombre']; ?>">
-                <?php } else { ?>
-                    <span class="<?php echo $clase_chip; ?>">
-                <?php } ?>
+                <span class="<?php echo $clase_chip; ?>">
                     <img src="../img/<?php echo $imagenes_dispositivo[$lloc['tipo_dispositivo']]; ?>" alt="<?php echo $lloc['tipo_dispositivo']; ?>">
                     <span class="chip-nombre"><?php echo $lloc['nombre']; ?></span>
                     <?php if ($lloc['estado'] == 'averiat') { ?>
                         <span class="chip-estado">Averiat</span>
                     <?php } ?>
-                <?php if ($puede_gestionar) { ?>
-                    </a>
-                <?php } else { ?>
-                    </span>
-                <?php } ?>
+                </span>
             </li>
         <?php } ?>
     </ul>
-    <p class="modulo-capacidad"><i class="fa-solid fa-plug"></i> <?php echo count($modulo['llocs']); ?>/<?php echo $modulo['capacidad']; ?> puestos</p>
+    <p class="modulo-capacidad"><i class="fa-solid fa-plug"></i> <strong><?php echo count($modulo['llocs']); ?>/<?php echo $modulo['capacidad']; ?></strong> puestos</p>
 
     <?php if (!$hay_puestos) { ?>
         <p class="modulo-aviso"><i class="fa-solid fa-triangle-exclamation"></i> Sin puestos operativos: no se puede ocupar ni reservar.</p>
@@ -89,8 +81,12 @@ $imagenes_dispositivo = ['pc' => 'ordenador-estandar.png', 'mando' => 'consola-s
         <div class="modulo-acciones">
             <?php if ($modulo['origen'] == 'directa') { ?>
                 <?php if ($modulo['responsable_id'] == $mi_id) { ?>
-                    <!-- Liberar es una acción directa: sin modal, el aviso sale después como toast -->
-                    <a href="<?php echo $enlace_base; ?>&accion=liberar<?php echo $parametro_desde; ?>" class="boton-modulo boton-liberar"><i class="fa-solid fa-unlock"></i> Liberar</a>
+                    <!-- Liberar es un UPDATE: lo confirmamos con SweetAlert antes de seguir el enlace -->
+                    <a href="<?php echo $enlace_base; ?>&accion=liberar<?php echo $parametro_desde; ?>"
+                       class="boton-modulo boton-liberar"
+                       data-pregunta="¿Liberar <?php echo $modulo['nombre']; ?>?"
+                       data-texto="Se cerrará la ocupación directa y el módulo quedará libre."
+                       onclick="return confirmarEnlace(this)"><i class="fa-solid fa-unlock"></i> Liberar</a>
                 <?php } else { ?>
                     <span class="modulo-nota"><i class="fa-solid fa-lock"></i> Solo <?php echo $modulo['responsable']; ?> puede liberarlo</span>
                 <?php } ?>

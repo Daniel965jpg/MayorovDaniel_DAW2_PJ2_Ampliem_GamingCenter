@@ -14,12 +14,27 @@ function mostrarToast(icono, texto, tiempo) {
         toast: true,
         position: "top-end",
         icon: icono,
-        title: texto,
+        titleText: texto,
         timer: tiempo,
         timerProgressBar: true,
         showConfirmButton: false,
         background: FONDO_MODAL,
         color: TEXTO_MODAL
+    });
+}
+
+
+// Ver la foto de una sala en grande al clicar su miniatura (admin_salas.php y sala.php)
+function verImagenSala(ruta, titulo) {
+    Swal.fire({
+        imageUrl: ruta,
+        imageAlt: titulo,
+        titleText: titulo,
+        width: "800px",
+        showConfirmButton: false,
+        showCloseButton: true,
+        background: "#0f172a",
+        color: "#f8fafc"
     });
 }
 

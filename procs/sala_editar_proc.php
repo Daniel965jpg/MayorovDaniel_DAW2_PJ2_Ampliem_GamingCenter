@@ -21,7 +21,7 @@ $nombre = limpiarDato($_POST['nombre']);
 $tipo = limpiarDato($_POST['tipo']);
 
 $volver = '../vistas/admin_sala_form.php?id=' . $id_sala;
-$tipos_validos = ['pc', 'consola', 'vip'];
+$tipos_validos = ['pc', 'consola', 'vip', 'mixta'];
 $extensiones_permitidas = ['jpg', 'jpeg', 'png', 'webp'];
 
 if (empty($id_sala) || empty($nombre) || empty($tipo)) {
@@ -55,8 +55,8 @@ try {
     }
 
     // Si cambia el tipo, los puestos de sus módulos tienen que seguir encajando:
-    // una sala con PCs no puede pasar a ser de consolas (ni al revés)
-    if ($tipo != $sala['tipo']) {
+    // una sala con PCs no puede pasar a ser de consolas (ni al revés). A 'mixta' sí, ahí cabe todo
+    if ($tipo != $sala['tipo'] && $tipo != 'mixta') {
         if ($tipo == 'consola') {
             $sql = "SELECT COUNT(*) AS total FROM llocs
                     WHERE tipo_dispositivo = 'pc' AND id_modulo IN (SELECT id_modulo FROM modulos WHERE id_sala = ?)";
@@ -104,6 +104,13 @@ if (!empty($_FILES['imagen']['name'])) {
     if ($_FILES['imagen']['error'] === UPLOAD_ERR_OK) {
         if ($_FILES['imagen']['size'] > 2 * 1024 * 1024) {
             $_SESSION['error'] = 'La imagen no puede pasar de 2 MB.';
+            header('Location: ' . $volver);
+            exit();
+        }
+
+        // La extensión se puede falsear, así que miramos que de verdad sea una imagen
+        if (getimagesize($_FILES['imagen']['tmp_name']) === false) {
+            $_SESSION['error'] = 'El archivo no es una imagen válida.';
             header('Location: ' . $volver);
             exit();
         }

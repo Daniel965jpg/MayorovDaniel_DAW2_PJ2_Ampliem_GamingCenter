@@ -31,30 +31,36 @@ try {
 
 // Agrupamos los módulos por sala y por zona para poder contar sus estados
 $modulos_sala = [];
-$modulos_zona = ['pc' => [], 'consola' => [], 'vip' => []];
+$modulos_zona = ['pc' => [], 'consola' => [], 'vip' => [], 'mixta' => []];
 foreach ($modulos_estado as $modulo) {
     $modulos_sala[$modulo['id_sala']][] = $modulo;
     $modulos_zona[$modulo['tipo_sala']][] = $modulo;
 }
 
-// Cada sala con sus contadores, repartida por zona (la imagen se ve en sala.php, no aquí)
-$salas_zona = ['pc' => [], 'consola' => [], 'vip' => []];
+// Cada sala con sus módulos y contadores, repartida por zona (la imagen se ve en sala.php, no aquí)
+$salas_zona = ['pc' => [], 'consola' => [], 'vip' => [], 'mixta' => []];
 foreach ($lista_salas as $sala) {
     if (isset($modulos_sala[$sala['id_sala']])) {
         $lista_modulos = $modulos_sala[$sala['id_sala']];
     } else {
         $lista_modulos = [];
     }
+    $sala['modulos'] = $lista_modulos;
     $sala['conteo'] = contarEstados($lista_modulos);
     $salas_zona[$sala['tipo']][] = $sala;
 }
 
-// Las tres zonas del local: título, icono y descripción (el color lo pone la clase tarjeta-pc, -consola o -vip)
+// Las zonas del local: título, icono y descripción (el color lo pone la clase tarjeta-pc, -consola, -vip o -mixta)
 $zonas = [
     'pc' => ['titulo' => 'PC Standard', 'icono' => 'fa-computer', 'descripcion' => 'Ordenadores para jugar solo, en dúo o en squad'],
     'consola' => ['titulo' => 'Consolas y Simuladores', 'icono' => 'fa-gamepad', 'descripcion' => 'PS5, simuladores y VR'],
     'vip' => ['titulo' => 'Salas VIP', 'icono' => 'fa-crown', 'descripcion' => 'Equipos Pro para grupos']
 ];
+
+// Las salas mixtas (PC y consolas juntos) solo salen si hay alguna creada
+if (!empty($salas_zona['mixta'])) {
+    $zonas['mixta'] = ['titulo' => 'Salas Mixtas', 'icono' => 'fa-shuffle', 'descripcion' => 'PC y consolas en la misma sala'];
+}
 
 // La cuarta tarjeta cambia según el rol: a dónde lleva y qué texto enseña
 if ($rol_actual == 'gamemaster') {
@@ -88,7 +94,10 @@ $conteo_total = contarEstados($modulos_estado);
 
     <!-- Cabecera igual que en el resto de pantallas: título y resumen de todo el local -->
     <header class="cabecera">
-        <h1 class="cabecera-titulo">Panel de control</h1>
+        <div>
+            <h1 class="cabecera-titulo">Panel de control</h1>
+            <p class="cabecera-subtitulo">Estado del local en tiempo real</p>
+        </div>
         <p class="resumen-texto">
             <strong><?php echo $conteo_total['total']; ?> módulos</strong>
             <span class="etiqueta-estado etiqueta-lliure"><?php echo $conteo_total['lliure']; ?> Lliure</span>
@@ -119,11 +128,14 @@ $conteo_total = contarEstados($modulos_estado);
                         </div>
                     </div>
 
-                    <div class="zona-totales">
-                        <span class="etiqueta-estado etiqueta-lliure"><?php echo $conteo_zona['lliure']; ?> Lliure</span>
-                        <span class="etiqueta-estado etiqueta-ocupat"><?php echo $conteo_zona['ocupat']; ?> Ocupat</span>
-                        <span class="etiqueta-estado etiqueta-reservat"><?php echo $conteo_zona['reservat']; ?> Reservat</span>
-                    </div>
+                    <!-- Resumen de la zona en una línea -->
+                    <p class="zona-totales">
+                        <span class="texto-lliure"><?php echo $conteo_zona['lliure']; ?> Lliure</span>
+                        <span class="zona-punto">·</span>
+                        <span class="texto-ocupat"><?php echo $conteo_zona['ocupat']; ?> Ocupat</span>
+                        <span class="zona-punto">·</span>
+                        <span class="texto-reservat"><?php echo $conteo_zona['reservat']; ?> Reservat</span>
+                    </p>
 
                     <ul class="lista-salas">
                         <?php foreach ($salas_zona[$tipo_zona] as $sala) { ?>
@@ -137,14 +149,21 @@ $conteo_total = contarEstados($modulos_estado);
                                 }
                                 ?>
                                 <a <?php echo $atributo_enlace; ?> class="fila-sala">
+                                    <!-- Arriba el nombre completo y la flecha -->
                                     <span class="fila-cabecera">
                                         <span class="nombre-sala"><?php echo $sala['nombre']; ?></span>
                                         <?php if ($puede_entrar) { ?>
                                             <i class="fa-solid fa-chevron-right"></i>
                                         <?php } ?>
                                     </span>
-                                    <span class="contadores-sala">
-                                        <span class="contador-lliure" title="Lliure"><?php echo $sala['conteo']['lliure']; ?></span> <span class="contador-separador">/</span> <span class="contador-ocupat" title="Ocupat"><?php echo $sala['conteo']['ocupat']; ?></span> <span class="contador-separador">/</span> <span class="contador-reservat" title="Reservat"><?php echo $sala['conteo']['reservat']; ?></span>
+                                    <!-- Abajo un punto por módulo con el color de su estado y cuántos quedan libres -->
+                                    <span class="fila-estado">
+                                        <span class="puntos-sala">
+                                            <?php foreach ($sala['modulos'] as $modulo) { ?>
+                                                <span class="punto-modulo punto-<?php echo $modulo['estado']; ?>" title="<?php echo $modulo['nombre']; ?>: <?php echo $modulo['estado_texto']; ?>"></span>
+                                            <?php } ?>
+                                        </span>
+                                        <span class="libres-sala"><?php echo $sala['conteo']['lliure']; ?>/<?php echo $sala['conteo']['total']; ?> libres</span>
                                     </span>
                                 </a>
                             </li>

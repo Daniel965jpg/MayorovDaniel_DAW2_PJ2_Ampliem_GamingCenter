@@ -43,7 +43,7 @@ Las contraseñas están guardadas con `password_hash` y al entrar se comprueban 
 
 Al importar el SQL hay:
 
-- **9 salas**: 4 de PC Standard, 3 de consolas y simuladores y 2 VIP.
+- **10 salas**: 4 de PC Standard, 3 de consolas y simuladores, 2 VIP y 1 mixta (PC y consolas juntos, todavía sin módulos).
 - **41 módulos** (Solo, Dúo, Squad y Party) repartidos por las salas.
 - **Unos 100 puestos** en el inventario: la mayoría montados en módulos, algunos en el almacén y alguno averiado para probar mantenimiento.
 - **Reservas** de hoy y de otros días, para que se vean los estados `Reservado` y `Ocupado` por reserva.
@@ -59,7 +59,7 @@ Al importar el SQL hay:
 | Tabla | Para qué sirve |
 |---|---|
 | `usuarios` | El personal del local con su `rol` (`admin`, `gamemaster`, `gerent`, `manteniment`). |
-| `salas` | Las salas con su `tipo` (`pc`, `consola`, `vip`) y el nombre de su `imagen`. |
+| `salas` | Las salas con su `tipo` (`pc`, `consola`, `vip`, `mixta`) y el nombre de su `imagen`. |
 | `modulos` | Los grupos de cada sala (`solo`, `duo`, `squad`, `party`) con su capacidad. |
 | `llocs` | Los aparatos físicos. `id_modulo` es `NULL` cuando el puesto está en el almacén, y `estado` es `operatiu` o `averiat`. |
 | `ocupaciones` | Las ocupaciones directas: quién ocupa un módulo y desde cuándo. Mientras `fecha_fin` está vacía, sigue ocupado. |
@@ -81,7 +81,7 @@ El gamemaster elige el módulo, la fecha y la franja. Antes de guardarla se comp
 
 ### Inventario y mantenimiento
 
-- A un módulo solo se le pueden añadir puestos que estén en el almacén y operativos, y que encajen con la sala (los PC van en salas de PC o VIP, y el resto en salas de consolas). Quitar un puesto lo devuelve al almacén.
+- A un módulo solo se le pueden añadir puestos que estén en el almacén y operativos, y que encajen con la sala (los PC van en salas de PC o VIP, el resto en salas de consolas, y en una sala mixta cabe todo). Quitar un puesto lo devuelve al almacén.
 - Mantenimiento retira un puesto averiado: lo marca como `averiat` y lo saca del módulo. Cuando lo arregla lo marca como `operatiu` y ya se puede volver a asignar a cualquier módulo.
 
 ---
@@ -90,7 +90,7 @@ El gamemaster elige el módulo, la fecha y la franja. Antes de guardarla se comp
 
 - **Login**: con el vídeo de fondo y validación antes de enviar.
 - **Panel**: resumen del local (libres, ocupados y reservados), las 3 zonas con sus salas y el acceso al histórico o a la zona de cada rol.
-- **Sala**: los módulos de la sala con su estado, sus puestos y los botones de ocupar o liberar. Para admin y gamemaster, cada puesto lleva a la gestión de puestos de su módulo.
+- **Sala**: los módulos de la sala con su estado, sus puestos y los botones de ocupar, liberar y reservar. Para admin y gamemaster, el botón "Gestionar puestos" de cada tarjeta lleva a la gestión de puestos del módulo.
 - **Ocupados**: todos los módulos ocupados del local, tanto por ocupación directa como por reserva en curso, con quién los gestiona. Filtros por sala y por gamemaster. El admin tiene aquí el Cierre de Local.
 - **Reservas**: crear una reserva (gamemaster) y ver y cancelar las próximas (gamemaster y admin).
 - **Mantenimiento**: el inventario completo con filtros y los botones de retirar y reparar.
@@ -111,7 +111,7 @@ Todo se adapta a tablet y móvil con `css/responsive.css`: menú hamburguesa, ta
 - **`htmlspecialchars` / `limpiarDato`**: los textos se limpian antes de guardarlos y pintarlos, para evitar XSS.
 - **Sesiones**: `session_regenerate_id(true)` al hacer login, y el admin no se puede borrar a sí mismo.
 - **Transacciones** cuando una acción cambia varias cosas a la vez (borrar un usuario con sus reservas futuras, borrar un módulo devolviendo sus puestos al almacén, asignar un puesto a un módulo).
-- **Subida de imágenes**: se comprueba la extensión y el tamaño, y el archivo se guarda con `move_uploaded_file` en `uploads/salas/`.
+- **Subida de imágenes**: se comprueba la extensión, el tamaño y que sea una imagen de verdad (`getimagesize`), y el archivo se guarda con `move_uploaded_file` en `uploads/salas/`.
 
 ---
 

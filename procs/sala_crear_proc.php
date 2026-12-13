@@ -20,7 +20,7 @@ $nombre = limpiarDato($_POST['nombre']);
 $tipo = limpiarDato($_POST['tipo']);
 
 $volver = '../vistas/admin_sala_form.php';
-$tipos_validos = ['pc', 'consola', 'vip'];
+$tipos_validos = ['pc', 'consola', 'vip', 'mixta'];
 $extensiones_permitidas = ['jpg', 'jpeg', 'png', 'webp'];
 
 // 1. Validamos los datos de texto antes de tocar ningún archivo
@@ -74,6 +74,13 @@ if (!empty($_FILES['imagen']['name'])) {
         // Comprobamos el tamaño también aquí: el MAX_FILE_SIZE del formulario se puede quitar
         if ($_FILES['imagen']['size'] > 2 * 1024 * 1024) {
             $_SESSION['error'] = 'La imagen no puede pasar de 2 MB.';
+            header('Location: ' . $volver);
+            exit();
+        }
+
+        // La extensión se puede falsear, así que miramos que de verdad sea una imagen
+        if (getimagesize($_FILES['imagen']['tmp_name']) === false) {
+            $_SESSION['error'] = 'El archivo no es una imagen válida.';
             header('Location: ' . $volver);
             exit();
         }

@@ -40,6 +40,14 @@ if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $fecha) || !preg_match('/^\d{2}:\d{2}$/
     exit();
 }
 
+// El formato puede estar bien y el día no existir (2026-02-31) o la hora pasarse (25:00)
+$partes_fecha = explode('-', $fecha);
+if (!checkdate($partes_fecha[1], $partes_fecha[2], $partes_fecha[0]) || $hora_inicio > '23:59' || $hora_fin > '23:59') {
+    $_SESSION['error'] = 'La fecha o las horas no existen.';
+    header('Location: ' . $volver);
+    exit();
+}
+
 // 2. La franja tiene que tener sentido. Con el formato HH:MM, comparar como texto funciona
 if ($hora_fin <= $hora_inicio) {
     $_SESSION['error'] = 'La hora de fin tiene que ser posterior a la de inicio.';
@@ -55,7 +63,7 @@ if (!isset($modulos_estado[$id_modulo])) {
 
 $modulo = $modulos_estado[$id_modulo];
 
-// 4. Sin ningún puesto operativo no hay nada que reservar
+// 3. Sin ningún puesto operativo no hay nada que reservar
 if ($modulo['operativos'] < 1) {
     $_SESSION['error'] = $modulo['nombre'] . ' no tiene ningún puesto operativo: no se puede reservar.';
     header('Location: ' . $volver);
@@ -63,7 +71,7 @@ if ($modulo['operativos'] < 1) {
 }
 
 try {
-    // 3. Nada en el pasado. Hoy y la hora actual nos los da MySQL, como en los estados
+    // 4. Nada en el pasado. Hoy y la hora actual nos los da MySQL, como en los estados
     $stmt = $conexion->prepare("SELECT CURDATE() AS hoy, TIME_FORMAT(CURTIME(), '%H:%i') AS ahora");
     $stmt->execute();
     $reloj = $stmt->fetch(PDO::FETCH_ASSOC);

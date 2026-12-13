@@ -14,7 +14,8 @@ require_once '../includes/funciones.php';
 $nombres_tipo = [
     'pc' => 'PC',
     'consola' => 'Consola',
-    'vip' => 'VIP'
+    'vip' => 'VIP',
+    'mixta' => 'Mixta (PC y Consolas)'
 ];
 
 // Modo crear por defecto

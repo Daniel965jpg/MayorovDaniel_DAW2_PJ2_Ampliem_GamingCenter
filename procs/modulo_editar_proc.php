@@ -77,7 +77,7 @@ try {
     $stmt->execute([$id_modulo]);
     $fila = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if ($fila['total'] > 0) {
+    if ($fila['total'] > 0 && $sala['tipo'] != 'mixta') {
         $_SESSION['error'] = 'Este módulo tiene ' . $fila['total'] . ' puestos que no encajan en esa sala. Quítalos al almacén antes de moverlo.';
         header('Location: ' . $volver);
         exit();

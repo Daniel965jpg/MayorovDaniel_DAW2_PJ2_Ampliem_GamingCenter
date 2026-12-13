@@ -48,6 +48,27 @@ if (!empty($lloc['id_modulo']) && $modulos_estado[$lloc['id_modulo']]['estado'] 
     exit();
 }
 
+// Si es el único puesto operativo del módulo y este tiene reservas pendientes,
+// al retirarlo esas reservas se quedarían sin nada que usar
+if (!empty($lloc['id_modulo']) && $modulos_estado[$lloc['id_modulo']]['operativos'] == 1) {
+    try {
+        $sql = "SELECT COUNT(*) AS total FROM reservas
+                WHERE id_modulo = ? AND (fecha > CURDATE() OR (fecha = CURDATE() AND hora_inicio > CURTIME()))";
+        $stmt = $conexion->prepare($sql);
+        $stmt->execute([$lloc['id_modulo']]);
+        $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        echo "Error al comprobar las reservas: " . $e->getMessage();
+        die();
+    }
+
+    if ($fila['total'] > 0) {
+        $_SESSION['error'] = 'No se puede retirar ' . $lloc['nombre'] . ': es el único puesto operativo de ' . $modulos_estado[$lloc['id_modulo']]['nombre'] . ' y tiene ' . $fila['total'] . ' reservas pendientes. Añade antes otro puesto del almacén a ese módulo.';
+        header('Location: ../vistas/mantenimiento.php');
+        exit();
+    }
+}
+
 // Un solo UPDATE: cambia el estado y lo saca al almacén a la vez, sin transacción
 try {
     $stmt = $conexion->prepare("UPDATE llocs SET estado = 'averiat', id_modulo = NULL WHERE id_lloc = ? AND estado = 'operatiu'");
