@@ -45,10 +45,6 @@ if ($stmt->rowCount() === 1) {
     $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (password_verify($contrasena, $usuario['password'])) {
-        // Creamos un id de sesión nuevo al entrar: si alguien tenía el anterior,
-        // ya no le sirve (el true borra la sesión vieja)
-        session_regenerate_id(true);
-
         // En la sesión solo va el id: el rol y el nombre los lee control_rol.php de la BD
         $_SESSION['usuario'] = $usuario['id_usuario'];
 

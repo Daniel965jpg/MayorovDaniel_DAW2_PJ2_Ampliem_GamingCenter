@@ -46,7 +46,7 @@ Al importar el SQL hay:
 - **9 salas**: 4 de PC Standard, 3 de consolas y simuladores y 2 VIP. El tipo `mixta` (PC y consolas en la misma sala) existe, pero no hay ninguna creada de inicio: se puede crear desde *Salas → Nueva sala*.
 - **41 módulos** (Solo, Dúo, Squad y Party) repartidos por las salas.
 - **Unos 100 puestos** en el inventario: la mayoría montados en módulos, algunos en el almacén y alguno averiado para probar mantenimiento.
-- **Reservas** de hoy y de otros días, para que se vean los estados `Reservado` y `Ocupado` por reserva.
+- **Reservas** pasadas, de hoy y futuras. Tres se calculan con la hora a la que se importa el SQL, para que siempre se vea algo al arrancar: una en curso (S3-DUO-1 sale `Ocupado` por reserva), otra dentro de 2 horas (S2-DUO-1 sale `Reservado`) y una de mañana en S3-SOLO-1, que solo tiene un puesto operativo y sirve para ver que no se deja retirar ni quitar.
 - **Histórico de ocupaciones** terminadas y alguna en curso.
 - **Usuarios de los 4 roles** (los de la tabla de arriba).
 
@@ -109,7 +109,7 @@ Todo se adapta a tablet y móvil con `css/responsive.css`: menú hamburguesa, ta
 - **Rol comprobado en la BD**: cada vista y cada proceso incluye `includes/control_rol.php`, que mira el rol del usuario en la base de datos y no solo en la sesión. Si alguien escribe la URL de una página que no le toca, vuelve al panel.
 - **Validación en cliente y en servidor**: el JavaScript avisa al momento, pero el PHP lo vuelve a comprobar todo (campos vacíos, formatos, que el registro exista, solapes de reservas, tipos de imagen...).
 - **`htmlspecialchars` / `limpiarDato`**: los textos se limpian antes de guardarlos y pintarlos, para evitar XSS.
-- **Sesiones**: `session_regenerate_id(true)` al hacer login, y el admin no se puede borrar a sí mismo.
+- **Sesiones**: en `$_SESSION['usuario']` solo se guarda el id; al cerrar sesión se hace `session_unset()` + `session_destroy()`, y el admin no se puede borrar a sí mismo.
 - **Transacciones** cuando una acción cambia varias cosas a la vez (borrar un usuario con sus reservas futuras, borrar un módulo devolviendo sus puestos al almacén, asignar un puesto a un módulo).
 - **Subida de imágenes**: se comprueba la extensión, el tamaño y que sea una imagen de verdad (`getimagesize`), y el archivo se guarda con `move_uploaded_file` en `uploads/salas/`.
 
@@ -135,7 +135,8 @@ MayorovDaniel_DAW2_PJ2_Ampliem_GamingCenter/
 ├── css/                      → styles.css (escritorio) y responsive.css (tablet y móvil)
 ├── img/                      → logos, imágenes de los dispositivos y vídeo de fondo
 ├── uploads/salas/            → imágenes subidas de las salas
-└── documentacion/            → Gantt, plantilla de daily meeting y mockup de Figma
+├── documentacion/            → Gantt, plantilla de daily meeting y mockups de Figma (PJ1 y PJ2)
+└── videoexposicio/           → vídeo de la exposición (.mp4)
 ```
 
 Las **vistas** leen de la base de datos y pintan la página. Los **procesos** son los únicos que cambian datos y, al acabar, vuelven a la vista con `header('Location: ...')` y un mensaje de éxito o de error.
@@ -146,4 +147,6 @@ Las **vistas** leen de la base de datos y pintan la página. Los **procesos** so
 
 - [Diagrama de Gantt](documentacion/Diagrama_de_Gantt_PJ5_F5_GamingCenter.xlsx)
 - [Plantilla de daily meeting](documentacion/Plantilla%20Scrum%20daily%20meeting%20-%20Grupo%202%20(DAW2).xlsx)
-- [Mockup en Figma](documentacion/HIDDEN.fig)
+- [Mockup del PJ2 en Figma](https://www.figma.com/design/y7vy9kO8H7VonF66vHhtiu/PJ2---Hidden-Arena--Wireframes---Prototipo----Daniel-Mayorov?node-id=0-1&p=f&t=RHnfEEisjsu3AbjM-0) (con las pantallas nuevas: 4 CRUDs, reservas y mantenimiento)
+- [Mockup del PJ2 en PDF](documentacion/mockup_PJ2_HiddenArena.pdf)
+- [Mockup del PJ1 en Figma](documentacion/HIDDEN_PJ1.fig) (el diseño de partida)

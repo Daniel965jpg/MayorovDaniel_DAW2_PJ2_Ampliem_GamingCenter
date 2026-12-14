@@ -36,7 +36,7 @@ try {
     $fila = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($fila['total'] > 0) {
-        $_SESSION['error'] = 'No se puede eliminar ' . $sala['nombre'] . ': tiene ' . $fila['total'] . ' módulos. Bórralos o muévelos a otra sala antes.';
+        $_SESSION['error'] = 'No se puede eliminar ' . $sala['nombre'] . ': todavía tiene módulos (' . $fila['total'] . '). Bórralos o muévelos a otra sala antes.';
         header('Location: ../vistas/admin_salas.php');
         exit();
     }

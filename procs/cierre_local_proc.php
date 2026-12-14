@@ -21,7 +21,7 @@ try {
     die();
 }
 
-$_SESSION['exito'] = 'Cierre de local hecho: se han liberado ' . $total_cerradas . ' módulos.';
+$_SESSION['exito'] = 'Cierre de local hecho. Módulos liberados: ' . $total_cerradas . '.';
 header('Location: ../vistas/ocupados.php');
 exit();
 ?>

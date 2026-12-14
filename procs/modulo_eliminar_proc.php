@@ -60,7 +60,7 @@ try {
     die();
 }
 
-$_SESSION['exito'] = 'Módulo ' . $modulo['nombre'] . ' eliminado. Sus ' . count($modulo['llocs']) . ' puestos han vuelto al almacén.';
+$_SESSION['exito'] = 'Módulo ' . $modulo['nombre'] . ' eliminado. Puestos devueltos al almacén: ' . count($modulo['llocs']) . '.';
 header('Location: ../vistas/admin_modulos.php');
 exit();
 ?>

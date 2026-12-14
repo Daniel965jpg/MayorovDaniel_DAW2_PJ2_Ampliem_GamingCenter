@@ -1,12 +1,12 @@
 <?php
 // ESTADO DE LOS MÓDULOS EN TIEMPO REAL
-// Lo incluyen dashboard.php, sala.php, ocupados.php y cambiar_estado_proc.php.
+// Lo incluyen las vistas y procesos que necesitan saber cómo está cada módulo.
 // Deja en $modulos_estado todos los módulos (con su id_modulo como clave) y el estado
 // que tienen AHORA MISMO. No hay columna de estado en la BD, se calcula así:
 //   Ocupat   -> tiene una ocupación abierta (fecha_fin IS NULL) o una reserva en curso
 //   Reservat -> tiene una reserva hoy que empieza más tarde
 //   Lliure   -> ninguna de las dos cosas
-// La hora la decide siempre MySQL (CURDATE y CURTIME) y no PHP, para que no haya desfases.
+// El estado lo decide la hora de MySQL (CURDATE y CURTIME); PHP solo calcula el texto de "En 30 min".
 // En vez de preguntar por cada módulo, hacemos 4 SELECT para todo el local y unimos los datos aquí.
 
 require_once '../bd/conexion.php';

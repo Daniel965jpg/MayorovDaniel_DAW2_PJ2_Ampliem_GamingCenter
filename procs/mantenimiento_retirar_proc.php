@@ -63,7 +63,7 @@ if (!empty($lloc['id_modulo']) && $modulos_estado[$lloc['id_modulo']]['operativo
     }
 
     if ($fila['total'] > 0) {
-        $_SESSION['error'] = 'No se puede retirar ' . $lloc['nombre'] . ': es el único puesto operativo de ' . $modulos_estado[$lloc['id_modulo']]['nombre'] . ' y tiene ' . $fila['total'] . ' reservas pendientes. Añade antes otro puesto del almacén a ese módulo.';
+        $_SESSION['error'] = 'No se puede retirar ' . $lloc['nombre'] . ': es el único puesto operativo de ' . $modulos_estado[$lloc['id_modulo']]['nombre'] . ' y tiene reservas pendientes (' . $fila['total'] . '). Añade antes otro puesto del almacén a ese módulo.';
         header('Location: ../vistas/mantenimiento.php');
         exit();
     }

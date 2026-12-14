@@ -38,7 +38,7 @@ if ($modulo['estado'] == 'ocupat') {
 
 try {
     // El puesto tiene que ser de ESTE módulo
-    $stmt = $conexion->prepare("SELECT nombre FROM llocs WHERE id_lloc = ? AND id_modulo = ?");
+    $stmt = $conexion->prepare("SELECT nombre, estado FROM llocs WHERE id_lloc = ? AND id_modulo = ?");
     $stmt->execute([$id_lloc, $id_modulo]);
     $lloc = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -46,6 +46,22 @@ try {
         $_SESSION['error'] = 'Ese puesto no está en este módulo.';
         header('Location: ' . $volver);
         exit();
+    }
+
+    // Igual que en mantenimiento: si es su último puesto operativo y tiene reservas
+    // pendientes, esas reservas se quedarían sin nada que usar
+    if ($lloc['estado'] == 'operatiu' && $modulo['operativos'] == 1) {
+        $sql = "SELECT COUNT(*) AS total FROM reservas
+                WHERE id_modulo = ? AND (fecha > CURDATE() OR (fecha = CURDATE() AND hora_inicio > CURTIME()))";
+        $stmt = $conexion->prepare($sql);
+        $stmt->execute([$id_modulo]);
+        $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($fila['total'] > 0) {
+            $_SESSION['error'] = 'No se puede quitar ' . $lloc['nombre'] . ': es el único puesto operativo de ' . $modulo['nombre'] . ' y tiene reservas pendientes (' . $fila['total'] . '). Añade antes otro puesto del almacén.';
+            header('Location: ' . $volver);
+            exit();
+        }
     }
 
     // Un solo UPDATE: sin transacción

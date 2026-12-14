@@ -84,7 +84,7 @@ function tiempoRestanteReserva($fecha, $hora_inicio, $hora_fin) {
     } elseif ($fecha == $manana) {
         $texto = 'Mañana';
     } else {
-        // round por si algún día tiene 23 o 25 horas (cambio de hora)
+        // 86400 segundos = 1 día
         $dias = round((strtotime($fecha) - strtotime($hoy)) / 86400);
         $texto = 'En ' . $dias . ' días';
     }

@@ -2,7 +2,7 @@
 // PROCESO: AÑADIR UN PUESTO DEL ALMACÉN A UN MÓDULO (Pas 6 del guión)
 // Llega por POST desde admin_modulo_llocs.php (volver=modulo) o desde el inventario (volver=llocs).
 // Si el módulo ya estaba en su capacidad, se permite igualmente y la capacidad sube
-// con GREATEST para que la BD no diga "Dúo de 2" teniendo 3 puestos.
+// al número real de puestos, para que la BD no diga "Dúo de 2" teniendo 3 puestos.
 
 session_start();
 
@@ -65,37 +65,36 @@ if (!dispositivoCompatible($lloc['tipo_dispositivo'], $modulo['tipo_sala'])) {
     exit();
 }
 
+// Puestos que tendrá el módulo contando el nuevo
 $nuevo_total = count($modulo['llocs']) + 1;
 
-// Dos modificaciones que van juntas: mover el puesto y ajustar la capacidad
-try {
-    $conexion->beginTransaction();
+if ($nuevo_total > $modulo['capacidad']) {
+    // Se pasa de su capacidad: movemos el puesto Y subimos la capacidad.
+    // Son dos modificaciones que van juntas, así que van en transacción
+    try {
+        $conexion->beginTransaction();
 
-    // 1. El puesto entra en el módulo. Repetimos las condiciones en el WHERE por si otro
-    //    usuario lo ha cogido justo ahora: en ese caso rowCount() da 0 y deshacemos
-    $stmt1 = $conexion->prepare("UPDATE llocs SET id_modulo = ? WHERE id_lloc = ? AND id_modulo IS NULL AND estado = 'operatiu'");
-    $stmt1->execute([$id_modulo, $id_lloc]);
+        $stmt1 = $conexion->prepare("UPDATE llocs SET id_modulo = ? WHERE id_lloc = ?");
+        $stmt1->execute([$id_modulo, $id_lloc]);
 
-    if ($stmt1->rowCount() != 1) {
+        $stmt2 = $conexion->prepare("UPDATE modulos SET capacidad = ? WHERE id_modulo = ?");
+        $stmt2->execute([$nuevo_total, $id_modulo]);
+
+        $conexion->commit();
+    } catch (PDOException $e) {
         $conexion->rollBack();
-        $_SESSION['error'] = 'Otro usuario acaba de mover ese puesto. Prueba con otro.';
-        header('Location: ' . $volver);
-        exit();
+        echo "Error al añadir el puesto: " . $e->getMessage();
+        die();
     }
-
-    // 2. GREATEST se queda con el mayor de los dos: si cabía, la capacidad no cambia;
-    //    si se ha pasado, sube hasta el número real de puestos
-    $sql = "UPDATE modulos
-            SET capacidad = GREATEST(capacidad, (SELECT COUNT(*) FROM llocs WHERE id_modulo = ?))
-            WHERE id_modulo = ?";
-    $stmt2 = $conexion->prepare($sql);
-    $stmt2->execute([$id_modulo, $id_modulo]);
-
-    $conexion->commit();
-} catch (PDOException $e) {
-    $conexion->rollBack();
-    echo "Error al añadir el puesto: " . $e->getMessage();
-    die();
+} else {
+    // Todavía cabe: un solo UPDATE, sin transacción
+    try {
+        $stmt = $conexion->prepare("UPDATE llocs SET id_modulo = ? WHERE id_lloc = ?");
+        $stmt->execute([$id_modulo, $id_lloc]);
+    } catch (PDOException $e) {
+        echo "Error al añadir el puesto: " . $e->getMessage();
+        die();
+    }
 }
 
 if ($nuevo_total > $modulo['capacidad']) {

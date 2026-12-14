@@ -40,14 +40,6 @@ if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $fecha) || !preg_match('/^\d{2}:\d{2}$/
     exit();
 }
 
-// El formato puede estar bien y el día no existir (2026-02-31) o la hora pasarse (25:00)
-$partes_fecha = explode('-', $fecha);
-if (!checkdate($partes_fecha[1], $partes_fecha[2], $partes_fecha[0]) || $hora_inicio > '23:59' || $hora_fin > '23:59') {
-    $_SESSION['error'] = 'La fecha o las horas no existen.';
-    header('Location: ' . $volver);
-    exit();
-}
-
 // 2. La franja tiene que tener sentido. Con el formato HH:MM, comparar como texto funciona
 if ($hora_fin <= $hora_inicio) {
     $_SESSION['error'] = 'La hora de fin tiene que ser posterior a la de inicio.';

@@ -90,7 +90,7 @@ function confirmarFormulario(formulario) {
 function confirmarEliminarSala(enlace) {
     const modulos = Number(enlace.getAttribute("data-modulos"));
     if (modulos > 0) {
-        mostrarToast("info", enlace.getAttribute("data-nombre") + " tiene " + modulos + " módulos. Bórralos o muévelos antes.", 4000);
+        mostrarToast("info", enlace.getAttribute("data-nombre") + " todavía tiene módulos (" + modulos + "). Bórralos o muévelos antes.", 4000);
         return false;
     }
     return confirmarEnlace(enlace);
@@ -239,8 +239,8 @@ function validarUsername() {
     if (!campoObligatorio("username", "Falta escribir el usuario.")) {
         return false;
     }
-    // \w: letras, números y guion bajo, igual que en el proceso
-    if (!(/^\w+$/.test(document.getElementById("username").value))) {
+    // Letras, números y guion bajo, igual que en el proceso
+    if (!(/^[a-zA-Z0-9_]+$/.test(document.getElementById("username").value))) {
         document.getElementById("username-error").textContent = "Solo letras, números y guion bajo, sin espacios.";
         return false;
     }

@@ -313,9 +313,17 @@ INSERT INTO reservas (id_modulo, id_usuario, fecha, hora_inicio, hora_fin) VALUE
 (37, 5, DATE_SUB(CURDATE(), INTERVAL 1 DAY), '19:00:00', '22:00:00');
 
 -- Hoy a última hora: si se importa antes de las 22:00, el S3-SQUAD-1 sale como Reservat.
--- Las reservas "en curso" se crean en directo desde la app porque dependen de la hora
 INSERT INTO reservas (id_modulo, id_usuario, fecha, hora_inicio, hora_fin) VALUES
 (7, 2, CURDATE(), '22:00:00', '23:00:00');
+
+-- Para el vídeo: se calculan con la hora a la que se importa el SQL
+-- S3-DUO-1: empezó hace 15 minutos y acaba en 25, así sale Ocupat por reserva
+-- S2-DUO-1: empieza dentro de 26 minutos y dura 16, así sale Reservat
+-- S3-SOLO-1: mañana, y es su único puesto operativo (paso 43: no deja retirarlo)
+INSERT INTO reservas (id_modulo, id_usuario, fecha, hora_inicio, hora_fin) VALUES
+(8,  2, CURDATE(), SUBTIME(CURTIME(), '00:15:00'), ADDTIME(CURTIME(), '00:25:00')),
+(5,  3, CURDATE(), ADDTIME(CURTIME(), '00:26:00'), ADDTIME(CURTIME(), '00:42:00')),
+(10, 4, DATE_ADD(CURDATE(), INTERVAL 1 DAY), '18:00:00', '19:00:00');
 
 -- Futuras: para probar solapes y la cancelación
 INSERT INTO reservas (id_modulo, id_usuario, fecha, hora_inicio, hora_fin) VALUES

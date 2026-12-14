@@ -69,7 +69,7 @@ try {
         $fila = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($fila['total'] > 0) {
-            $_SESSION['error'] = 'No se puede cambiar el tipo: la sala tiene ' . $fila['total'] . ' puestos que no encajan. Quítalos al almacén antes.';
+            $_SESSION['error'] = 'No se puede cambiar el tipo: la sala tiene puestos que no encajan (' . $fila['total'] . '). Quítalos al almacén antes.';
             header('Location: ' . $volver);
             exit();
         }
